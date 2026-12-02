@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: Money API
+  version: 1.0.0
+paths:
+  /calculate:
+    post:
+      operationId: calculateSavingPlan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SavingPlanRequest'
+
+      responses:
+        '200':
+          description: Sparplan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavingPlanResponse'
+        '404':
+          description: Nicht gefunden
+components:
+  schemas:
+    SavingPlanRequest:
+      type: object
+      required:
+        - startBalance
+        - interest
+        - monthlySavings
+        - years
+      properties:
+        startBalance:
+          type: number
+          format: double
+        interest:
+          type: number
+          format: double
+        monthlySavings:
+          type: number
+          format: double
+        years:
+          type: integer
+
+    SavingPlanResponse:
+      type: object
+      required:
+        - years
+      properties:
+        years:
+          type: array
+          items: 
+            $ref: '#/components/schemas/Year'
+
+    Year:
+      type: object
+      required:
+        - counter
+        - balance
+      properties:
+        counter:
+          type: integer
+        balance:
+          type: number
+          format: double
+        

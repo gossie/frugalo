@@ -63,6 +63,5 @@ components:
         counter:
           type: integer
         balance:
-          type: number
-          format: double
+          type: string
         

@@ -4,6 +4,7 @@ import (
 	"context"
 	"embed"
 	"fmt"
+	"math"
 	"net/http"
 
 	"github.com/gossie/invest-charts/api"
@@ -23,6 +24,10 @@ func NewServer() *Server {
 }
 
 func (s *Server) CalculateSavingPlan(ctx context.Context, request api.CalculateSavingPlanRequestObject) (api.CalculateSavingPlanResponseObject, error) {
+	currency := func(value float64) string {
+		return fmt.Sprintf("%.2f €", math.Round(value*100.0)/100.0)
+	}
+
 	years := make([]api.Year, 0, request.Body.Years)
 	currentBalance := request.Body.StartBalance
 	for year := 0; year < request.Body.Years; year++ {
@@ -30,7 +35,7 @@ func (s *Server) CalculateSavingPlan(ctx context.Context, request api.CalculateS
 			currentBalance += request.Body.MonthlySavings
 			currentBalance = currentBalance + (currentBalance*request.Body.Interest)/12
 		}
-		years = append(years, api.Year{Counter: year + 1, Balance: currentBalance})
+		years = append(years, api.Year{Counter: year + 1, Balance: currency(currentBalance)})
 	}
 
 	return api.CalculateSavingPlan200JSONResponse(api.SavingPlanResponse{Years: years}), nil
@@ -43,7 +48,7 @@ func cors(f api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {
 	}
 }
 
-func (s *Server) ServeHTTP(port string) {
+func (s *Server) ServeHTTP(port string) error {
 	middleware := []api.StrictMiddlewareFunc{cors}
-	http.ListenAndServe(fmt.Sprintf(":%v", port), api.Handler(api.NewStrictHandler(s, middleware)))
+	return http.ListenAndServe(fmt.Sprintf(":%v", port), api.Handler(api.NewStrictHandler(s, middleware)))
 }

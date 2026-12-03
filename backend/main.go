@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 
 	"github.com/gossie/invest-charts/money"
 )
@@ -14,6 +15,5 @@ const (
 func main() {
 	fmt.Println("Starting")
 	server := money.NewServer()
-	server.ServeHTTP(DEFAULT_PORT)
-	fmt.Println("Finished")
+	log.Fatal(server.ServeHTTP(DEFAULT_PORT))
 }

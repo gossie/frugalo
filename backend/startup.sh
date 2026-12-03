@@ -1,0 +1,1 @@
+export DB_PASSWORD=Test123! && go run .

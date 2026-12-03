@@ -2,42 +2,50 @@ package money
 
 import (
 	"context"
-	"embed"
+	"database/sql"
 	"fmt"
-	"math"
+	"log/slog"
 	"net/http"
 
-	"github.com/gossie/invest-charts/api"
+	"github.com/gossie/investing/api"
 )
 
 type Server struct {
-	assets, htmlTemplates embed.FS
-	basePath              string
+	db *sql.DB
 }
 
 var _ api.StrictServerInterface = (*Server)(nil)
 
-func NewServer() *Server {
-	s := Server{}
+func NewServer(db *sql.DB) *Server {
+	s := Server{
+		db: db,
+	}
 
 	return &s
 }
 
+func (s *Server) CreateAccount(ctx context.Context, request api.CreateAccountRequestObject) (api.CreateAccountResponseObject, error) {
+	account, _ := s.createAccount(ctx, request.Body.Name)
+
+	return api.CreateAccount201JSONResponse(mapAccount(account)), nil
+}
+
+func (s *Server) GetAccounts(ctx context.Context, request api.GetAccountsRequestObject) (api.GetAccountsResponseObject, error) {
+	accounts, err := s.loadAccounts(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	apiAccounts := make([]api.Account, 0, len(accounts))
+	for i := range accounts {
+		apiAccounts = append(apiAccounts, mapAccount(accounts[i]))
+	}
+
+	return api.GetAccounts200JSONResponse(apiAccounts), nil
+}
+
 func (s *Server) CalculateSavingPlan(ctx context.Context, request api.CalculateSavingPlanRequestObject) (api.CalculateSavingPlanResponseObject, error) {
-	currency := func(value float64) string {
-		return fmt.Sprintf("%.2f €", math.Round(value*100.0)/100.0)
-	}
-
-	years := make([]api.Year, 0, request.Body.Years)
-	currentBalance := request.Body.StartBalance
-	for year := 0; year < request.Body.Years; year++ {
-		for range 12 {
-			currentBalance += request.Body.MonthlySavings
-			currentBalance = currentBalance + (currentBalance*request.Body.Interest)/12
-		}
-		years = append(years, api.Year{Counter: year + 1, Balance: currency(currentBalance)})
-	}
-
+	years := s.calculate(ctx, request.Body.StartBalance, request.Body.MonthlySavings, request.Body.Interest, request.Body.Years)
 	return api.CalculateSavingPlan200JSONResponse(api.SavingPlanResponse{Years: years}), nil
 }
 
@@ -48,7 +56,15 @@ func cors(f api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {
 	}
 }
 
+func log(f api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {
+	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		slog.InfoContext(ctx, "incoming "+r.Method+" request to "+r.URL.Path)
+		return f(ctx, w, r, request)
+	}
+}
+
 func (s *Server) ServeHTTP(port string) error {
-	middleware := []api.StrictMiddlewareFunc{cors}
+	slog.Info("listening on port " + port)
+	middleware := []api.StrictMiddlewareFunc{cors, log}
 	return http.ListenAndServe(fmt.Sprintf(":%v", port), api.Handler(api.NewStrictHandler(s, middleware)))
 }

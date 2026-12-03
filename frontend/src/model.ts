@@ -6,3 +6,9 @@ export interface Year {
 export interface SavingPlan {
   years: Year[];
 }
+
+export interface Account {
+  id: number;
+  name: string;
+  balance: number;
+}

@@ -3,6 +3,33 @@ info:
   title: Money API
   version: 1.0.0
 paths:
+  /accounts:
+    get:
+      operationId: getAccounts
+      responses:
+        '200':
+          description: Sparplan
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Account'
+    post:
+      operationId: createAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
   /calculate:
     post:
       operationId: calculateSavingPlan
@@ -12,7 +39,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SavingPlanRequest'
-
       responses:
         '200':
           description: Sparplan
@@ -24,6 +50,29 @@ paths:
           description: Nicht gefunden
 components:
   schemas:
+    CreateAccountRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+
+    Account:
+      type: object
+      required:
+        - id
+        - name
+        - balance
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        balance:
+          type: number
+          format: double
+
     SavingPlanRequest:
       type: object
       required:

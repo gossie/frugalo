@@ -1,35 +1,39 @@
 import { Chart } from "chart.js/auto"
-import type { SavingPlan } from "./model"
-import { useEffect } from "react";
+import type { Account, SavingPlan } from "./model"
+import { useEffect, useState } from "react";
 
 interface SavingPlanTableProps {
     savingPlan: SavingPlan
 }
 
 function SavingPlanTable(props: SavingPlanTableProps) {
+    const [accounts, setAccounts] = useState<Account[]>([])
+    
     useEffect(() => {
-        const data = [
-            { account: "Depot", balance: 350000 },
-            { account: "Tagesgeld", balance: 150000 },
-            { account: "Festgeld", balance: 50000 },
-            ];
-            const chart = new Chart(
+        fetch("http://localhost:5000/accounts")
+            .then(response => response.json())
+            .then(setAccounts);
+        
+    }, [props.savingPlan])
+
+    useEffect(() => {
+        const chart = new Chart(
             document.getElementById("acquisitions") as any,
             {
                 type: 'pie',
                 data: {
-                labels: data.map(row => row.account),
-                datasets: [
-                    {
-                        label: 'Geldverteilung',
-                        data: data.map(row => row.balance)
+                    labels: accounts.map(row => row.name),
+                    datasets: [
+                        {
+                            label: 'Geldverteilung',
+                            data: accounts.map(row => row.balance)
                         }
                     ]
                 }
             }
-        );
-        return () => chart.destroy();
-    }, [])
+        )
+        return () => chart.destroy()
+    }, [accounts])
 
     return (
         <>

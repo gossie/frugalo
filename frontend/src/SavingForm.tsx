@@ -14,7 +14,7 @@ function SavingForm(props: SavingPlanProps) {
   const calculate = (ev: SubmitEvent) => {
     ev.preventDefault()
 
-    fetch("http://localhost:8080/calculate", {
+    fetch("http://localhost:5000/calculate", {
       method: "POST",
       body: JSON.stringify({
         startBalance: startBalance,

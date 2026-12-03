@@ -1,6 +1,7 @@
 import { Chart } from "chart.js/auto"
 import type { Account, SavingPlan } from "./model"
 import { useEffect, useState } from "react";
+import { getAccounts } from "./requests";
 
 interface SavingPlanTableProps {
     savingPlan: SavingPlan
@@ -10,10 +11,8 @@ function SavingPlanTable(props: SavingPlanTableProps) {
     const [accounts, setAccounts] = useState<Account[]>([])
     
     useEffect(() => {
-        fetch("http://localhost:5000/accounts")
-            .then(response => response.json())
+        getAccounts()
             .then(setAccounts);
-        
     }, [props.savingPlan])
 
     useEffect(() => {

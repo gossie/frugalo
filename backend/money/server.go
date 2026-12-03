@@ -25,9 +25,21 @@ func NewServer(db *sql.DB) *Server {
 }
 
 func (s *Server) CreateAccount(ctx context.Context, request api.CreateAccountRequestObject) (api.CreateAccountResponseObject, error) {
-	account, _ := s.createAccount(ctx, request.Body.Name)
+	account, err := s.createAccount(ctx, request.Body.Name)
+	if err != nil {
+		return nil, err
+	}
 
 	return api.CreateAccount201JSONResponse(mapAccount(account)), nil
+}
+
+func (s *Server) DeleteAccounts(ctx context.Context, request api.DeleteAccountsRequestObject) (api.DeleteAccountsResponseObject, error) {
+	err := s.deleteAccount(ctx, request.AccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.DeleteAccounts200Response{}, nil
 }
 
 func (s *Server) GetAccounts(ctx context.Context, request api.GetAccountsRequestObject) (api.GetAccountsResponseObject, error) {
@@ -49,13 +61,6 @@ func (s *Server) CalculateSavingPlan(ctx context.Context, request api.CalculateS
 	return api.CalculateSavingPlan200JSONResponse(api.SavingPlanResponse{Years: years}), nil
 }
 
-func cors(f api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {
-	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
-		w.Header().Add("Access-Control-Allow-Origin", "*")
-		return f(ctx, w, r, request)
-	}
-}
-
 func log(f api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {
 	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		slog.InfoContext(ctx, "incoming "+r.Method+" request to "+r.URL.Path)
@@ -65,6 +70,6 @@ func log(f api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {
 
 func (s *Server) ServeHTTP(port string) error {
 	slog.Info("listening on port " + port)
-	middleware := []api.StrictMiddlewareFunc{cors, log}
+	middleware := []api.StrictMiddlewareFunc{log}
 	return http.ListenAndServe(fmt.Sprintf(":%v", port), api.Handler(api.NewStrictHandler(s, middleware)))
 }

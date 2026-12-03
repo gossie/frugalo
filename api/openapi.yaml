@@ -30,6 +30,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Account'
+  /accounts/{accountId}:
+    delete:
+      operationId: deleteAccounts
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          description: ID des Kontos
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account deleted
   /calculate:
     post:
       operationId: calculateSavingPlan

@@ -27,7 +27,20 @@ func (s *Server) calculate(ctx context.Context, startBalance, monthlySavings, in
 }
 
 func (s *Server) createAccount(ctx context.Context, name string) (account, error) {
-	return account{}, nil
+	var accountId int
+	err := s.db.QueryRowContext(ctx, "INSERT INTO accounts (name, userId) VALUES ($1, $2) RETURNING id", name, 1).Scan(&accountId)
+	if err != nil {
+		return account{}, err
+	}
+	return account{id: accountId, name: name, balance: 0}, nil
+}
+
+func (s *Server) deleteAccount(ctx context.Context, accountId string) error {
+	_, err := s.db.ExecContext(ctx, "DELETE FROM accounts WHERE id = $1", accountId)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 func (s *Server) loadAccounts(ctx context.Context) ([]account, error) {

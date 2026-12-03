@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useState, type SubmitEvent } from "react"
 import type { SavingPlan } from "./model"
+import { calculateSavingPlan } from "./requests"
 
 interface SavingPlanProps {
     onCalculate: (plan: SavingPlan)=> void
@@ -11,21 +12,11 @@ function SavingForm(props: SavingPlanProps) {
   const [interest, setInterest] = useState(7)
   const [years, setYears] = useState(14)
 
-  const calculate = (ev: SubmitEvent) => {
+  const calculate = (ev: SubmitEvent<HTMLFormElement>) => {
     ev.preventDefault()
 
-    fetch("http://localhost:5000/calculate", {
-      method: "POST",
-      body: JSON.stringify({
-        startBalance: startBalance,
-        monthlySavings: monthlySavings,
-        interest: interest / 100,
-        years: years
-      })
-    })
-    .then(response => response.json())
-    .then(props.onCalculate)
-    .catch(err => console.error(err));
+    calculateSavingPlan(startBalance, monthlySavings, interest, years)
+      .then(props.onCalculate)
   }
 
   return (

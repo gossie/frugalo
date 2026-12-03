@@ -1,3 +1,18 @@
+#account-form {
+    border: 1px solid #000000;
+    border-radius: 3%;
+}
+
+#account-list {
+    display: flex;
+    justify-content: space-evenly;
+}
+
+#account-list .account {
+    border: 1px solid #000000;
+    border-radius: 3%;
+}
+
 .balance {
     text-align: right;
 }

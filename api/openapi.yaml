@@ -3,7 +3,7 @@ info:
   title: Money API
   version: 1.0.0
 paths:
-  /accounts:
+  /api/accounts:
     get:
       operationId: getAccounts
       responses:
@@ -30,20 +30,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Account'
-  /accounts/{accountId}:
-    delete:
-      operationId: deleteAccounts
-      parameters:
+  /api/accounts/{accountId}:
+    parameters:
         - name: accountId
           in: path
           required: true
           description: ID des Kontos
           schema:
             type: string
+    get:
+      operationId: getAccount
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+    delete:
+      operationId: deleteAccounts
       responses:
         '200':
           description: Account deleted
-  /calculate:
+  /api/accounts/{accountId}/calculation:
     post:
       operationId: calculateSavingPlan
       requestBody:

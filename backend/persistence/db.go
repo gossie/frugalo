@@ -1,7 +1,8 @@
-package money
+package persistence
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"log/slog"
 	"math"
@@ -9,11 +10,19 @@ import (
 	"github.com/gossie/investing/api"
 )
 
+type Store struct {
+	db *sql.DB
+}
+
+func NewStore(db *sql.DB) *Store {
+	return &Store{db: db}
+}
+
 func currency(value float64) string {
 	return fmt.Sprintf("%.2f €", math.Round(value*100.0)/100.0)
 }
 
-func (s *Server) calculate(ctx context.Context, startBalance, monthlySavings, interest float64, numberOfYears int) []api.Year {
+func (s *Store) Calculate(ctx context.Context, startBalance, monthlySavings, interest float64, numberOfYears int) []api.Year {
 	years := make([]api.Year, 0, numberOfYears)
 	currentBalance := startBalance
 	for year := 0; year < numberOfYears; year++ {
@@ -26,16 +35,16 @@ func (s *Server) calculate(ctx context.Context, startBalance, monthlySavings, in
 	return years
 }
 
-func (s *Server) createAccount(ctx context.Context, name string) (account, error) {
+func (s *Store) CreateAccount(ctx context.Context, name string) (Account, error) {
 	var accountId int
 	err := s.db.QueryRowContext(ctx, "INSERT INTO accounts (name, userId) VALUES ($1, $2) RETURNING id", name, 1).Scan(&accountId)
 	if err != nil {
-		return account{}, err
+		return Account{}, err
 	}
-	return account{id: accountId, name: name, balance: 0}, nil
+	return NewAccount(accountId, name, 0), nil
 }
 
-func (s *Server) deleteAccount(ctx context.Context, accountId string) error {
+func (s *Store) DeleteAccount(ctx context.Context, accountId string) error {
 	_, err := s.db.ExecContext(ctx, "DELETE FROM accounts WHERE id = $1", accountId)
 	if err != nil {
 		return err
@@ -43,7 +52,23 @@ func (s *Server) deleteAccount(ctx context.Context, accountId string) error {
 	return nil
 }
 
-func (s *Server) loadAccounts(ctx context.Context) ([]account, error) {
+func (s *Store) LoadAccount(ctx context.Context, accountId string) (Account, error) {
+	sqlStatement := `
+		SELECT a.id, a.name, a.balance
+		FROM accounts a
+		WHERE a.id = $1 AND a.userId = $2
+	`
+	row := s.db.QueryRowContext(ctx, sqlStatement, accountId, 1)
+
+	var id int
+	var name string
+	var balance float64
+
+	err := row.Scan(&id, &name, &balance)
+	return NewAccount(id, name, balance), err
+}
+
+func (s *Store) LoadAccounts(ctx context.Context) ([]Account, error) {
 	sqlStatement := `
 		SELECT a.id, a.name, a.balance
 		FROM accounts a
@@ -56,7 +81,7 @@ func (s *Server) loadAccounts(ctx context.Context) ([]account, error) {
 	}
 	defer rows.Close()
 
-	accounts := make([]account, 0)
+	accounts := make([]Account, 0)
 
 	for rows.Next() {
 		var id int
@@ -64,7 +89,7 @@ func (s *Server) loadAccounts(ctx context.Context) ([]account, error) {
 		var balance float64
 
 		rows.Scan(&id, &name, &balance)
-		accounts = append(accounts, account{id: id, name: name, balance: balance})
+		accounts = append(accounts, NewAccount(id, name, balance))
 	}
 
 	return accounts, rows.Err()

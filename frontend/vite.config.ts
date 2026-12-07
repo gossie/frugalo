@@ -5,8 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   server: {
     proxy: {
-      "/accounts": "http://localhost:5000",
-      "/calculate": "http://localhost:5000",
+      "/api": "http://localhost:5000",
     }  
   },
   plugins: [react()],

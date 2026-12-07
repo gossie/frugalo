@@ -7,7 +7,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/gossie/investing/money"
+	"github.com/gossie/investing/persistence"
+	"github.com/gossie/investing/web"
 	_ "github.com/lib/pq"
 )
 
@@ -29,7 +30,7 @@ func main() {
 
 	port := getOrDefault("PORT", DEFAULT_PORT)
 
-	server := money.NewServer(db)
+	server := web.NewServer(persistence.NewStore(db))
 	log.Fatal(server.ServeHTTP(port))
 }
 

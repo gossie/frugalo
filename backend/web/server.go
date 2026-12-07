@@ -1,31 +1,31 @@
-package money
+package web
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
 	"log/slog"
 	"net/http"
 
 	"github.com/gossie/investing/api"
+	"github.com/gossie/investing/persistence"
 )
 
 type Server struct {
-	db *sql.DB
+	store *persistence.Store
 }
 
 var _ api.StrictServerInterface = (*Server)(nil)
 
-func NewServer(db *sql.DB) *Server {
+func NewServer(store *persistence.Store) *Server {
 	s := Server{
-		db: db,
+		store: store,
 	}
 
 	return &s
 }
 
 func (s *Server) CreateAccount(ctx context.Context, request api.CreateAccountRequestObject) (api.CreateAccountResponseObject, error) {
-	account, err := s.createAccount(ctx, request.Body.Name)
+	account, err := s.store.CreateAccount(ctx, request.Body.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +34,7 @@ func (s *Server) CreateAccount(ctx context.Context, request api.CreateAccountReq
 }
 
 func (s *Server) DeleteAccounts(ctx context.Context, request api.DeleteAccountsRequestObject) (api.DeleteAccountsResponseObject, error) {
-	err := s.deleteAccount(ctx, request.AccountId)
+	err := s.store.DeleteAccount(ctx, request.AccountId)
 	if err != nil {
 		return nil, err
 	}
@@ -42,8 +42,17 @@ func (s *Server) DeleteAccounts(ctx context.Context, request api.DeleteAccountsR
 	return api.DeleteAccounts200Response{}, nil
 }
 
+func (s *Server) GetAccount(ctx context.Context, request api.GetAccountRequestObject) (api.GetAccountResponseObject, error) {
+	account, err := s.store.LoadAccount(ctx, request.AccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.GetAccount200JSONResponse(mapAccount(account)), nil
+}
+
 func (s *Server) GetAccounts(ctx context.Context, request api.GetAccountsRequestObject) (api.GetAccountsResponseObject, error) {
-	accounts, err := s.loadAccounts(ctx)
+	accounts, err := s.store.LoadAccounts(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +66,7 @@ func (s *Server) GetAccounts(ctx context.Context, request api.GetAccountsRequest
 }
 
 func (s *Server) CalculateSavingPlan(ctx context.Context, request api.CalculateSavingPlanRequestObject) (api.CalculateSavingPlanResponseObject, error) {
-	years := s.calculate(ctx, request.Body.StartBalance, request.Body.MonthlySavings, request.Body.Interest, request.Body.Years)
+	years := s.store.Calculate(ctx, request.Body.StartBalance, request.Body.MonthlySavings, request.Body.Interest, request.Body.Years)
 	return api.CalculateSavingPlan200JSONResponse(api.SavingPlanResponse{Years: years}), nil
 }
 

@@ -32,12 +32,12 @@ paths:
                 $ref: '#/components/schemas/Account'
   /api/accounts/{accountId}:
     parameters:
-        - name: accountId
-          in: path
-          required: true
-          description: ID des Kontos
-          schema:
-            type: string
+      - name: accountId
+        in: path
+        required: true
+        description: ID des Kontos
+        schema:
+          type: integer
     get:
       operationId: getAccount
       responses:
@@ -47,20 +47,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Account'
+    put:
+      operationId: updateAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountChangeRequest'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        
     delete:
       operationId: deleteAccounts
       responses:
         '200':
           description: Account deleted
   /api/accounts/{accountId}/calculation:
+    parameters:
+      - name: accountId
+        in: path
+        required: true
+        description: ID des Kontos
+        schema:
+          type: integer
     post:
       operationId: calculateSavingPlan
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SavingPlanRequest'
       responses:
         '200':
           description: Sparplan
@@ -85,24 +102,42 @@ components:
       required:
         - id
         - name
+        - startBalance
+        - monthlySavings
+        - interest
+        - years
         - balance
       properties:
         id:
           type: integer
         name:
           type: string
+        startBalance:
+          type: number
+          format: double
+        interest:
+          type: number
+          format: double
+        monthlySavings:
+          type: number
+          format: double
+        years:
+          type: integer
         balance:
           type: number
           format: double
 
-    SavingPlanRequest:
+    AccountChangeRequest:
       type: object
       required:
+        - name
         - startBalance
         - interest
         - monthlySavings
         - years
       properties:
+        name:
+          type: string
         startBalance:
           type: number
           format: double

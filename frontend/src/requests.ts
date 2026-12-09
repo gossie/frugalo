@@ -18,26 +18,33 @@ export function deleteAccount(id: number): Promise<void | Response> {
 
 export function getAccount(id: number): Promise<Account> {
     return fetch(`/api/accounts/${id}`)
-    .then(response => response.json())
-    .catch(console.error)
+        .then(response => response.json())
+        .catch(console.error)
 }
 
-export function getAccounts(): Promise<Account[]> {
-    return fetch("/api/accounts")
-    .then(response => response.json())
-    .catch(console.error)
-}
-
-export function calculateSavingPlan(startBalance: number, monthlySavings: number, interest: number, years: number): Promise<SavingPlan> {
-    return fetch("/api/calculate", {
-        method: "POST",
+export function updateAccount(id: number, name: string, startBalance: number, monthlySavings: number, interest: number, years: number): Promise<Account> {
+    return fetch(`/api/accounts/${id}`, {
+        method: "PUT",
         body: JSON.stringify({
+            name: name,
             startBalance: startBalance,
             monthlySavings: monthlySavings,
             interest: interest / 100,
             years: years
         })
     })
+    .then(response => response.json())
+    .catch(console.error)
+}
+
+export function getAccounts(): Promise<Account[]> {
+    return fetch("/api/accounts")
+        .then(response => response.json())
+        .catch(console.error)
+}
+
+export function calculateSavingPlan(id: number): Promise<SavingPlan> {
+    return fetch(`/api/accounts/${id}/calculation`, { method: "POST" })
     .then(response => response.json())
     .catch(console.error)
 }

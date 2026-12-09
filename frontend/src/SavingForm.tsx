@@ -1,21 +1,23 @@
 import { useState, type SubmitEvent } from "react"
-import type { SavingPlan } from "./model"
-import { calculateSavingPlan } from "./requests"
+import type { Account, SavingPlan } from "./model"
+import { calculateSavingPlan, updateAccount } from "./requests"
 
 interface SavingPlanProps {
-    onCalculate: (plan: SavingPlan)=> void
+  account: Account
+  onCalculate: (plan: SavingPlan)=> void
 }
 
 function SavingForm(props: SavingPlanProps) {
-  const [startBalance, setStartBalance] = useState(350000)
-  const [monthlySavings, setMonthlySavings] = useState(2000)
-  const [interest, setInterest] = useState(7)
-  const [years, setYears] = useState(14)
+  const [startBalance, setStartBalance] = useState(props.account.startBalance)
+  const [monthlySavings, setMonthlySavings] = useState(props.account.monthlySavings)
+  const [interest, setInterest] = useState(props.account.interest)
+  const [years, setYears] = useState(props.account.years)
 
   const calculate = (ev: SubmitEvent<HTMLFormElement>) => {
     ev.preventDefault()
 
-    calculateSavingPlan(startBalance, monthlySavings, interest, years)
+    updateAccount(props.account.id, props.account.name, startBalance, monthlySavings, interest, years)
+      .then(() => calculateSavingPlan(props.account.id))
       .then(props.onCalculate)
   }
 

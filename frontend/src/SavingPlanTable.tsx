@@ -1,39 +1,10 @@
-import { Chart } from "chart.js/auto"
-import type { Account, SavingPlan } from "./model"
-import { useEffect, useState } from "react";
-import { getAccounts } from "./requests";
+import type { SavingPlan } from "./model"
 
 interface SavingPlanTableProps {
     savingPlan: SavingPlan
 }
 
 function SavingPlanTable(props: SavingPlanTableProps) {
-    const [accounts, setAccounts] = useState<Account[]>([])
-    
-    useEffect(() => {
-        getAccounts()
-            .then(setAccounts);
-    }, [props.savingPlan])
-
-    useEffect(() => {
-        const chart = new Chart(
-            document.getElementById("acquisitions") as any,
-            {
-                type: 'pie',
-                data: {
-                    labels: accounts.map(row => row.name),
-                    datasets: [
-                        {
-                            label: 'Geldverteilung',
-                            data: accounts.map(row => row.balance)
-                        }
-                    ]
-                }
-            }
-        )
-        return () => chart.destroy()
-    }, [accounts])
-
     return (
         <>
             <div id="saving-plan">
@@ -47,9 +18,6 @@ function SavingPlanTable(props: SavingPlanTableProps) {
                         {props.savingPlan.years.map(y => <tr key={y.counter}><td>{y.counter}</td><td className="balance">{y.balance}</td></tr>)}
                     </tbody>
                 </table>
-                <div>
-                    <canvas id="acquisitions" />
-                </div>
             </div>
         </>
     )

@@ -10,5 +10,9 @@ export interface SavingPlan {
 export interface Account {
   id: number;
   name: string;
+  startBalance: number;
+  monthlySavings: number;
+  interest: number;
+  years: number;
   balance: number;
 }

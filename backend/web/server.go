@@ -51,6 +51,15 @@ func (s *Server) GetAccount(ctx context.Context, request api.GetAccountRequestOb
 	return api.GetAccount200JSONResponse(mapAccount(account)), nil
 }
 
+func (s *Server) UpdateAccount(ctx context.Context, request api.UpdateAccountRequestObject) (api.UpdateAccountResponseObject, error) {
+	account, err := s.store.UpdateAccount(ctx, request.AccountId, request.Body.Name, request.Body.StartBalance, request.Body.MonthlySavings, request.Body.Interest, request.Body.Years)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.UpdateAccount200JSONResponse(mapAccount(account)), nil
+}
+
 func (s *Server) GetAccounts(ctx context.Context, request api.GetAccountsRequestObject) (api.GetAccountsResponseObject, error) {
 	accounts, err := s.store.LoadAccounts(ctx)
 	if err != nil {
@@ -66,8 +75,12 @@ func (s *Server) GetAccounts(ctx context.Context, request api.GetAccountsRequest
 }
 
 func (s *Server) CalculateSavingPlan(ctx context.Context, request api.CalculateSavingPlanRequestObject) (api.CalculateSavingPlanResponseObject, error) {
-	years := s.store.Calculate(ctx, request.Body.StartBalance, request.Body.MonthlySavings, request.Body.Interest, request.Body.Years)
-	return api.CalculateSavingPlan200JSONResponse(api.SavingPlanResponse{Years: years}), nil
+	account, err := s.store.LoadAccount(ctx, request.AccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	return api.CalculateSavingPlan200JSONResponse(api.SavingPlanResponse{Years: account.Calculate()}), nil
 }
 
 func log(f api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {

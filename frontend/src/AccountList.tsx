@@ -3,6 +3,7 @@ import type { Account } from "./model"
 
 interface AccountListProps {
     accounts: Account[];
+    onAccountUpdate: () => void
     onAccountDeletion: () => void
 }
 
@@ -10,7 +11,7 @@ function AccountList(props: AccountListProps) {
     return (
         <div id="account-list">
             {props.accounts.map(a => 
-                <AccountPanel key={a.id} account={a} onAccountDeletion={props.onAccountDeletion} />
+                <AccountPanel key={a.id} account={a} onAccountUpdate={props.onAccountUpdate} onAccountDeletion={props.onAccountDeletion} />
             )}
         </div>
     )

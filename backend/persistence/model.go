@@ -66,9 +66,7 @@ func (a Account) Balance() float64 {
 	return years[len(years)-1].balance
 }
 
-// TODO: der Rückgabewert
 func (a Account) Calculate() []Year {
-
 	years := make([]Year, 0, a.years)
 	currentBalance := a.startBalance
 	for year := 0; year < a.years; year++ {

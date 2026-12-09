@@ -1,11 +1,10 @@
 import { useState, type SubmitEvent } from "react"
-import type { Account, SavingPlan } from "./model"
-import { calculateSavingPlan, updateAccount } from "./requests"
+import type { Account } from "./model"
+import { updateAccount } from "./requests"
 
 interface SavingPlanProps {
   account: Account
   onUpdateAccount: (account: Account) => void
-  onCalculate: (plan: SavingPlan) => void
 }
 
 function SavingForm(props: SavingPlanProps) {
@@ -19,8 +18,8 @@ function SavingForm(props: SavingPlanProps) {
 
     updateAccount(props.account.id, props.account.name, startBalance, monthlySavings, interest / 100, years)
       .then(props.onUpdateAccount)
-      .then(() => calculateSavingPlan(props.account.id))
-      .then(props.onCalculate)
+      // .then(() => calculateSavingPlan(props.account.id))
+      // .then(props.onCalculate)
   }
 
   return (

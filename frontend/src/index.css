@@ -38,3 +38,7 @@
 #saving-plan {
     display: flex;
 }
+
+#chart-wrapper {
+    width: 300px
+}

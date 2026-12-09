@@ -1,4 +1,4 @@
-import { Chart } from "chart.js"
+import { Chart } from "chart.js/auto"
 import type { Account } from "./model"
 import { useEffect } from "react"
 
@@ -28,7 +28,7 @@ function PieChart(props: ChartProps) {
     }, [props.accounts])
 
     return (
-        <div>
+        <div id="chart-wrapper">
             <canvas id="distribution"></canvas>
         </div>
     )

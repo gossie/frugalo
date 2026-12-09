@@ -69,6 +69,7 @@ func (s *Store) LoadAccounts(ctx context.Context) ([]Account, error) {
 		SELECT a.id, a.name, a.start_balance, a.monthly_savings, a.interest, a.years
 		FROM accounts a
 		WHERE a.userId = $1
+		ORDER BY a.id
 	`
 	rows, err := s.db.QueryContext(ctx, sqlStatement, 1)
 	if err != nil {

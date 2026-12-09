@@ -169,5 +169,6 @@ components:
         counter:
           type: integer
         balance:
-          type: string
+          type: number
+          format: double
         

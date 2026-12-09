@@ -80,7 +80,12 @@ func (s *Server) CalculateSavingPlan(ctx context.Context, request api.CalculateS
 		return nil, err
 	}
 
-	return api.CalculateSavingPlan200JSONResponse(api.SavingPlanResponse{Years: account.Calculate()}), nil
+	years := make([]api.Year, 0, account.Years())
+	for _, y := range account.Calculate() {
+		years = append(years, mapYear(y))
+	}
+
+	return api.CalculateSavingPlan200JSONResponse(api.SavingPlanResponse{Years: years}), nil
 }
 
 func log(f api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {

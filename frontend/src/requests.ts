@@ -29,7 +29,7 @@ export function updateAccount(id: number, name: string, startBalance: number, mo
             name: name,
             startBalance: startBalance,
             monthlySavings: monthlySavings,
-            interest: interest / 100,
+            interest: interest,
             years: years
         })
     })

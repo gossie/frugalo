@@ -1,11 +1,17 @@
 package persistence
 
-import (
-	"fmt"
-	"math"
+type Year struct {
+	counter int
+	balance float64
+}
 
-	"github.com/gossie/investing/api"
-)
+func (y Year) Counter() int {
+	return y.counter
+}
+
+func (y Year) Balance() float64 {
+	return y.balance
+}
 
 type Account struct {
 	id             int
@@ -53,24 +59,24 @@ func (a Account) Years() int {
 
 // TODO: implement
 func (a Account) Balance() float64 {
-	return 0
-}
-
-func currency(value float64) string {
-	return fmt.Sprintf("%.2f €", math.Round(value*100.0)/100.0)
+	years := a.Calculate()
+	if len(years) == 0 {
+		return 0
+	}
+	return years[len(years)-1].balance
 }
 
 // TODO: der Rückgabewert
-func (a Account) Calculate() []api.Year {
+func (a Account) Calculate() []Year {
 
-	years := make([]api.Year, 0, a.years)
+	years := make([]Year, 0, a.years)
 	currentBalance := a.startBalance
 	for year := 0; year < a.years; year++ {
 		for range 12 {
 			currentBalance += a.monthlySavings
 			currentBalance = currentBalance + (currentBalance*a.interestRate)/12
 		}
-		years = append(years, api.Year{Counter: year + 1, Balance: currency(currentBalance)})
+		years = append(years, Year{counter: year + 1, balance: currentBalance})
 	}
 	return years
 }

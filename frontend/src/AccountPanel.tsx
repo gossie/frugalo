@@ -10,6 +10,7 @@ interface AccountProps {
 }
 
 function AccountPanel(props: AccountProps) {
+    const [account, setAccount] = useState(props.account)
     const [savingPlan, setSavingPlan] = useState<SavingPlan>()
     const [savingPlanOpen, setSavingPlanOpen] = useState(false)
 
@@ -19,11 +20,11 @@ function AccountPanel(props: AccountProps) {
     }
 
     return (
-        <div key={props.account.id} className="account">
-            <div className="head">{props.account.name}</div>
+        <div key={account.id} className="account">
+            <div className="head">{account.name}</div>
             <div className="body">
-                <SavingForm account={props.account} onCalculate={setSavingPlan} />
-                <b>Balance:</b> {props.account.balance}
+                <SavingForm account={account} onUpdateAccount={setAccount} onCalculate={setSavingPlan} />
+                <b>Balance:</b> {Math.round(account.balance * 100) / 100} €
             </div>
             { savingPlan && 
                 <div>
@@ -33,7 +34,7 @@ function AccountPanel(props: AccountProps) {
                     { savingPlanOpen && <SavingPlanTable savingPlan={savingPlan} /> }
                 </div>
             }
-            <div className="footer"><button onClick={() => remove(props.account.id)}>Löschen</button></div>
+            <div className="footer"><button onClick={() => remove(account.id)}>Löschen</button></div>
         </div>
     )
 }

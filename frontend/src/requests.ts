@@ -1,4 +1,4 @@
-import { Configuration, DefaultApi, type Account } from "./api/openapi";
+import { Configuration, DefaultApi, type Account } from "./api/accounts";
 
 const api = new DefaultApi(new Configuration({
     basePath: ""

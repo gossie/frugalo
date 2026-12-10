@@ -5,7 +5,7 @@ import AccountList from './AccountList'
 import { getAccounts } from './requests'
 import PieChart from './PieChart'
 import { currency } from './utils'
-import type { Account } from './api/openapi'
+import type { Account } from './api/accounts'
 
 function App() {
   const [accounts, setAccounts] = useState<Account[]>([])

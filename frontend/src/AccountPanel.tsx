@@ -1,4 +1,4 @@
-import type { Account } from "./api/openapi"
+import type { Account } from "./api/accounts"
 import { deleteAccount } from "./requests"
 import SavingForm from "./SavingForm"
 import { currency } from "./utils"

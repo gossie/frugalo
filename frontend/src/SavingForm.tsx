@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
-import type { Account } from "./api/openapi"
+import type { Account } from "./api/accounts"
 import { updateAccount } from "./requests"
+import DebouncedInput from "./DebouncedInput"
 
 interface SavingPlanProps {
   account: Account
@@ -20,22 +21,10 @@ function SavingForm(props: SavingPlanProps) {
 
   return (
     <div>
-      <div className="field">
-        <label htmlFor={`${props.account.id}-startBalance`}>Startkapital</label>
-        <input id={`${props.account.id}-startBalance`} type="number" value={startBalance} onChange={(ev) => setStartBalance(Number(ev.target.value))}></input>
-      </div>
-      <div className="field">
-        <label htmlFor={`${props.account.id}-monthlySavings`}>Monatliche Sparrate</label>
-        <input id={`${props.account.id}-monthlySavings`} type="number" value={monthlySavings} onChange={(ev) => setMonthlySavings(Number(ev.target.value))}></input>
-      </div>
-      <div className="field">
-        <label htmlFor={`${props.account.id}-interest`}>Zinsen</label>
-        <input id={`${props.account.id}-interest`} type="number" value={interest} onChange={(ev) => setInterest(Number(ev.target.value))}></input>
-      </div>
-      <div className="field">
-        <label htmlFor={`${props.account.id}-years`}>Jahre</label>
-        <input id={`${props.account.id}-years`} type="number" value={years} onChange={(ev) => setYears(Number(ev.target.value))}></input>
-      </div>
+      <DebouncedInput id={`${props.account.id}-startBalance`} label="Startkapital" value={props.account.startBalance} onChange={setStartBalance} />
+      <DebouncedInput id={`${props.account.id}-monthlySavings`} label="Monatliche Sparrate" value={props.account.monthlySavings} onChange={setMonthlySavings} />
+      <DebouncedInput id={`${props.account.id}-interest`} label="Zinsen" value={props.account.startBalance} onChange={setInterest} />
+      <DebouncedInput id={`${props.account.id}-years`} label="Jahre" value={props.account.years} onChange={setYears} />
     </div>
   )
 }

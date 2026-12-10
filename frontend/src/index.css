@@ -23,8 +23,18 @@
 }
 
 #account-list .account .head {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
     font-weight: bold;
     background-color: aqua;
+}
+
+#account-list .account .head button {
+    font-weight: bold;
+    background-color: aqua;
+    border-width: 0;
+    cursor: pointer;
 }
 
 #account-list .account .body, #account-list .account .head, #account-list .account .footer {

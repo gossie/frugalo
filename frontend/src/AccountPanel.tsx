@@ -21,20 +21,15 @@ function AccountPanel(props: AccountProps) {
 
     return (
         <div key={props.account.id} className="account">
-            <div className="head">{props.account.name}</div>
+            <div className="head">
+                <div>{props.account.name}</div>
+                <div><button onClick={() => remove(props.account.id)}>X</button></div>
+            </div>
             <div className="body">
                 <SavingForm account={props.account} onUpdateAccount={props.onAccountUpdate} />
                 <b>Balance:</b> {currency(props.account.balance)}
             </div>
-            {/* { savingPlan && 
-                <div>
-                    <div>
-                        <a onClick={() => setSavingPlanOpen(o => !o)} href="#">Tabelle</a>
-                    </div>
-                    { savingPlanOpen && <SavingPlanTable savingPlan={savingPlan} /> }
-                </div>
-            } */}
-            <div className="footer"><button onClick={() => remove(props.account.id)}>Löschen</button></div>
+            <div className="footer"></div>
         </div>
     )
 }

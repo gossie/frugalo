@@ -13,7 +13,7 @@ RUN go build -o /usr/local/bin/app ./...
 
 #---------------------------------
 
-FROM alpine
+FROM busybox
 
 COPY --from=builder /usr/local/bin/app/investing /usr/local/bin/app
 

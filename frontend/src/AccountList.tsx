@@ -1,5 +1,5 @@
 import AccountPanel from "./AccountPanel";
-import type { Account } from "./model"
+import type { Account } from "./api/openapi";
 
 interface AccountListProps {
     accounts: Account[];

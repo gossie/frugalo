@@ -1,5 +1,5 @@
 import { Chart } from "chart.js/auto"
-import type { Account } from "./model"
+import type { Account } from "./api/openapi"
 import { useEffect } from "react"
 
 interface ChartProps {

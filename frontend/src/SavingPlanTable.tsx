@@ -1,4 +1,4 @@
-import type { SavingPlan } from "./model"
+import type { SavingPlan } from "./api/openapi"
 
 interface SavingPlanTableProps {
     savingPlan: SavingPlan

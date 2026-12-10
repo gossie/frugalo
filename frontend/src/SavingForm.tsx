@@ -1,5 +1,5 @@
-import { useEffect, useState, type SubmitEvent } from "react"
-import type { Account } from "./model"
+import { useEffect, useState } from "react"
+import type { Account } from "./api/openapi"
 import { updateAccount } from "./requests"
 
 interface SavingPlanProps {

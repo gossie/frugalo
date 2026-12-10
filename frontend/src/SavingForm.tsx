@@ -23,7 +23,7 @@ function SavingForm(props: SavingPlanProps) {
     <div>
       <DebouncedInput id={`${props.account.id}-startBalance`} label="Startkapital" value={props.account.startBalance} onChange={setStartBalance} />
       <DebouncedInput id={`${props.account.id}-monthlySavings`} label="Monatliche Sparrate" value={props.account.monthlySavings} onChange={setMonthlySavings} />
-      <DebouncedInput id={`${props.account.id}-interest`} label="Zinsen" value={props.account.startBalance} onChange={setInterest} />
+      <DebouncedInput id={`${props.account.id}-interest`} label="Zinsen" value={props.account.interest} onChange={setInterest} />
       <DebouncedInput id={`${props.account.id}-years`} label="Jahre" value={props.account.years} onChange={setYears} />
     </div>
   )

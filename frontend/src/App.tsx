@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import './App.css'
-import type { Account } from './model'
 import AccountForm from './AccountForm'
 import AccountList from './AccountList'
 import { getAccounts } from './requests'
 import PieChart from './PieChart'
 import { currency } from './utils'
+import type { Account } from './api/openapi'
 
 function App() {
   const [accounts, setAccounts] = useState<Account[]>([])

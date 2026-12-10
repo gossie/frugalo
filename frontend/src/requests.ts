@@ -39,9 +39,3 @@ export function updateAccount(id: number, name: string, startBalance: number, mo
 export function getAccounts(): Promise<Account[]> {
     return api.getAccounts()
 }
-
-// export function calculateSavingPlan(id: number): Promise<SavingPlan> {
-//     return fetch(`/api/accounts/${id}/calculation`, { method: "POST" })
-//     .then(response => response.json())
-//     .catch(console.error)
-// }

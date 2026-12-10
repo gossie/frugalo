@@ -74,20 +74,6 @@ func (s *Server) GetAccounts(ctx context.Context, request api.GetAccountsRequest
 	return api.GetAccounts200JSONResponse(apiAccounts), nil
 }
 
-func (s *Server) CalculateSavingPlan(ctx context.Context, request api.CalculateSavingPlanRequestObject) (api.CalculateSavingPlanResponseObject, error) {
-	account, err := s.store.LoadAccount(ctx, request.AccountId)
-	if err != nil {
-		return nil, err
-	}
-
-	years := make([]api.Year, 0, account.Years())
-	for _, y := range account.Calculate() {
-		years = append(years, mapYear(y))
-	}
-
-	return api.CalculateSavingPlan200JSONResponse(api.SavingPlanResponse{Years: years}), nil
-}
-
 func log(f api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {
 	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		slog.InfoContext(ctx, "incoming "+r.Method+" request to "+r.URL.Path)

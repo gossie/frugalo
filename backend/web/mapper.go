@@ -16,10 +16,3 @@ func mapAccount(account persistence.Account) api.Account {
 		Years:          account.Years(),
 	}
 }
-
-func mapYear(year persistence.Year) api.Year {
-	return api.Year{
-		Counter: year.Counter(),
-		Balance: year.Balance(),
-	}
-}

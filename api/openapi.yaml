@@ -68,25 +68,7 @@ paths:
       responses:
         '200':
           description: Account deleted
-  /api/accounts/{accountId}/calculation:
-    parameters:
-      - name: accountId
-        in: path
-        required: true
-        description: ID des Kontos
-        schema:
-          type: integer
-    post:
-      operationId: calculateSavingPlan
-      responses:
-        '200':
-          description: Sparplan
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SavingPlanResponse'
-        '404':
-          description: Nicht gefunden
+
 components:
   schemas:
     CreateAccountRequest:
@@ -149,26 +131,3 @@ components:
           format: double
         years:
           type: integer
-
-    SavingPlanResponse:
-      type: object
-      required:
-        - years
-      properties:
-        years:
-          type: array
-          items: 
-            $ref: '#/components/schemas/Year'
-
-    Year:
-      type: object
-      required:
-        - counter
-        - balance
-      properties:
-        counter:
-          type: integer
-        balance:
-          type: number
-          format: double
-        

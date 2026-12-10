@@ -15,7 +15,9 @@ function App() {
       .then(setAccounts)
   }, [])
 
-  useEffect(() => loadAccounts(), [loadAccounts])
+  useEffect(() => {
+    loadAccounts()
+  }, [loadAccounts])
 
   return (
     <>

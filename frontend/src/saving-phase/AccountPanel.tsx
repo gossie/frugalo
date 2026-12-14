@@ -1,7 +1,7 @@
-import type { Account } from "./api/accounts"
-import { deleteAccount } from "./requests"
+import type { Account } from "../api/accounts"
+import { deleteAccount } from "../requests"
 import SavingForm from "./SavingForm"
-import { currency } from "./utils"
+import { currency } from "../utils"
 
 interface AccountProps {
     account: Account

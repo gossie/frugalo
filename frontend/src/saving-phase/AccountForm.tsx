@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from "react"
-import { createAccount } from "./requests";
-import type { Account } from "./api/accounts";
+import { createAccount } from "../requests";
+import type { Account } from "../api/accounts";
 
 interface AccountFormProps {
     onAccountCreation: (a: Account) => void

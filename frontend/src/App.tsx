@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import './App.css'
-import AccountForm from './AccountForm'
-import AccountList from './AccountList'
+import AccountForm from './saving-phase/AccountForm'
+import AccountList from './saving-phase/AccountList'
 import { getAccounts } from './requests'
 import PieChart from './PieChart'
 import { currency } from './utils'
@@ -25,8 +25,8 @@ function App() {
 
   return (
     <>
-      <AccountForm onAccountCreation={onCreation}/>
       <h1>Ansparphase</h1>
+      <AccountForm onAccountCreation={onCreation}/>
       <AccountList accounts={accounts} onAccountUpdate={loadAccounts} onAccountDeletion={loadAccounts} />
       <div>
         <b>Vermögen: </b>{currency(accounts.map(a => a.balance).reduce((p, c) => p + c, 0))}

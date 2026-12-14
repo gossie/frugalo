@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
-import type { Account } from "./api/accounts"
-import { updateAccount } from "./requests"
-import DebouncedInput from "./DebouncedInput"
+import type { Account } from "../api/accounts"
+import { updateAccount } from "../requests"
+import DebouncedInput from "../DebouncedInput"
 
 interface SavingPlanProps {
   account: Account

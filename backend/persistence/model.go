@@ -57,7 +57,6 @@ func (a Account) Years() int {
 	return a.years
 }
 
-// TODO: implement
 func (a Account) Balance() float64 {
 	years := a.Calculate()
 	if len(years) == 0 {

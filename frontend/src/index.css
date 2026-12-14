@@ -4,6 +4,10 @@
     gap: 10px;
 }
 
+.error {
+    color: #FF0000;
+}
+
 #account-form {
     border: 1px solid #000000;
     border-radius: 5%;

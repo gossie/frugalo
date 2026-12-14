@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"log/slog"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 type Store struct {
@@ -12,6 +14,21 @@ type Store struct {
 
 func NewStore(db *sql.DB) *Store {
 	return &Store{db: db}
+}
+
+func (s *Store) Login(ctx context.Context, email, password string) error {
+	var passwordHash string
+	query := "SELECT password_hash FROM users WHERE email = $1"
+	err := s.db.QueryRowContext(ctx, query, email).Scan(&passwordHash)
+	if err != nil {
+		return err
+	}
+
+	err = bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(password))
+	if err != nil {
+		return err //errors.New("Nutzerdaten falsch")
+	}
+	return nil
 }
 
 func (s *Store) CreateAccount(ctx context.Context, name string) (Account, error) {

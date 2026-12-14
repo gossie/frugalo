@@ -1,10 +1,11 @@
-CREATE DATABASE investing;
+-- CREATE DATABASE investing;
 
 \connect investing
 
 CREATE TABLE IF NOT EXISTS users (
 	id SERIAL PRIMARY KEY,
-    email VARCHAR(256) UNIQUE NOT NULL
+    email VARCHAR(256) UNIQUE NOT NULL,
+    password_hash VARCHAR(256) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS accounts (
@@ -17,5 +18,7 @@ CREATE TABLE IF NOT EXISTS accounts (
     userId BIGINT REFERENCES users(id)
 );
 
-INSERT INTO users (email)
-VALUES	('test@user.de');
+
+
+INSERT INTO users (email, password_hash)
+VALUES	('test@user.de', '$2a$12$Xk6MdiWBwJrUbE.AY17egusrH4GAqdQT.EYTWsHQ4HshbbluXBEXW');

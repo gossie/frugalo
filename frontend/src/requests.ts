@@ -1,11 +1,25 @@
-import { Configuration, DefaultApi, type Account } from "./api/accounts";
+import { Configuration as AccountConfig, DefaultApi as AccountApi, type Account } from "./api/accounts";
+import { Configuration as UserConfig, DefaultApi as UserApi } from "./api/user";
 
-const api = new DefaultApi(new Configuration({
+const userApi = new UserApi(new UserConfig({
     basePath: ""
 }))
 
+const accountApi = new AccountApi(new AccountConfig({
+    basePath: ""
+}))
+
+export function login(email: string, password: string): Promise<void> {
+    return userApi.login({
+        loginRequest: {
+            email: email,
+            password: password
+        }
+    })
+}
+
 export function createAccount(name: string): Promise<Account> {
-    return api.createAccount({
+    return accountApi.createAccount({
         createAccountRequest: {
             name: name
         }
@@ -13,19 +27,19 @@ export function createAccount(name: string): Promise<Account> {
 }
 
 export function deleteAccount(id: number): Promise<void | Response> {
-    return api.deleteAccounts({
+    return accountApi.deleteAccounts({
         accountId: id
     })
 }
 
 export function getAccount(id: number): Promise<Account> {
-    return api.getAccount({
+    return accountApi.getAccount({
         accountId: id
     })
 }
 
 export function updateAccount(id: number, name: string, startBalance: number, monthlySavings: number, interest: number, years: number): Promise<Account> {
-    return api.updateAccount({
+    return accountApi.updateAccount({
         accountId: id,
         accountChangeRequest: {
             name,
@@ -37,5 +51,5 @@ export function updateAccount(id: number, name: string, startBalance: number, mo
 }
 
 export function getAccounts(): Promise<Account[]> {
-    return api.getAccounts()
+    return accountApi.getAccounts()
 }

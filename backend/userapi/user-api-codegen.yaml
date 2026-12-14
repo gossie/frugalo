@@ -1,5 +1,5 @@
-package: api
-output: api.gen.go
+package: userapi
+output: user.api.gen.go
 generate:
   std-http-server: true
   models: true

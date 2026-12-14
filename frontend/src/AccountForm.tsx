@@ -12,7 +12,7 @@ function AccountForm(props: AccountFormProps) {
     const create = (ev: SubmitEvent<HTMLFormElement>) => {
         ev.preventDefault()
         createAccount(name)
-        .then(account => {
+            .then(account => {
                 props.onAccountCreation(account)
                 setName("")
             })

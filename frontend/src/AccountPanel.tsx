@@ -10,10 +10,6 @@ interface AccountProps {
 }
 
 function AccountPanel(props: AccountProps) {
-    // const [account, setAccount] = useState(props.account)
-    // const [savingPlan, setSavingPlan] = useState<SavingPlan>()
-    // const [savingPlanOpen, setSavingPlanOpen] = useState(false)
-
     const remove = (accountId: number) => {
         deleteAccount(accountId)
             .then(props.onAccountDeletion)

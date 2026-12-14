@@ -19,9 +19,13 @@ function App() {
     loadAccounts()
   }, [loadAccounts])
 
+  const onCreation = (newAccount: Account) => {
+    setAccounts(accounts => [...accounts, newAccount])
+  }
+
   return (
     <>
-      <AccountForm onAccountCreation={loadAccounts}/>
+      <AccountForm onAccountCreation={onCreation}/>
       <h1>Ansparphase</h1>
       <AccountList accounts={accounts} onAccountUpdate={loadAccounts} onAccountDeletion={loadAccounts} />
       <div>

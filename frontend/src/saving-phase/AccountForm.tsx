@@ -21,8 +21,10 @@ function AccountForm(props: AccountFormProps) {
     return (
         <div id="account-form">
             <form onSubmit={ev => create(ev)}>
-                <label htmlFor="accountName">Kontoname</label>
-                <input type="text" id="accountName" value={name} onChange={ev => setName(ev.target.value)}/>
+                <div className="field">
+                    <label htmlFor="accountName">Kontoname</label>
+                    <input type="text" id="accountName" value={name} onChange={ev => setName(ev.target.value)}/>
+                </div>
             </form>
         </div>
     )

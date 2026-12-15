@@ -1,12 +1,12 @@
 package web
 
 import (
-	"github.com/gossie/investing/api"
+	"github.com/gossie/investing/accountsapi"
 	"github.com/gossie/investing/persistence"
 )
 
-func mapAccount(account persistence.Account) api.Account {
-	return api.Account{
+func mapAccount(account persistence.Account) accountsapi.Account {
+	return accountsapi.Account{
 		Id:             account.Id(),
 		Name:           account.Name(),
 		Balance:        account.Balance(),

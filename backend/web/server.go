@@ -5,16 +5,19 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
-	"github.com/gossie/investing/api"
+	"github.com/gossie/investing/accountsapi"
 	"github.com/gossie/investing/persistence"
+	"github.com/gossie/investing/userapi"
 )
 
 type Server struct {
 	store *persistence.Store
 }
 
-var _ api.StrictServerInterface = (*Server)(nil)
+var _ accountsapi.StrictServerInterface = (*Server)(nil)
+var _ userapi.StrictServerInterface = (*Server)(nil)
 
 func NewServer(store *persistence.Store) *Server {
 	s := Server{
@@ -24,65 +27,190 @@ func NewServer(store *persistence.Store) *Server {
 	return &s
 }
 
-func (s *Server) CreateAccount(ctx context.Context, request api.CreateAccountRequestObject) (api.CreateAccountResponseObject, error) {
+type Login200ResponseWithCookie struct {
+	userapi.Login200Response
+	sessionId string
+	ctx       context.Context
+}
+
+func (response Login200ResponseWithCookie) VisitLoginResponse(w http.ResponseWriter) error {
+	authCookie := http.Cookie{
+		Name:     "sessionId",
+		Value:    response.sessionId,
+		Path:     "/",
+		MaxAge:   86400,
+		HttpOnly: true,
+		Secure:   false,
+		SameSite: http.SameSiteLaxMode,
+	}
+	http.SetCookie(w, &authCookie)
+	slog.InfoContext(response.ctx, "session cookie set -> user is logged in")
+
+	return response.Login200Response.VisitLoginResponse(w)
+}
+
+func (s *Server) Login(ctx context.Context, request userapi.LoginRequestObject) (userapi.LoginResponseObject, error) {
+	sessionId, err := s.store.Login(ctx, request.Body.Email, request.Body.Password)
+	if err != nil {
+		slog.InfoContext(ctx, "login failed")
+		return userapi.Login401JSONResponse{Msg: "Login failed"}, nil
+	}
+	slog.InfoContext(ctx, "login successful")
+	return Login200ResponseWithCookie{sessionId: sessionId, ctx: ctx}, nil
+}
+
+type Logout200ResponseWithoutCookie struct {
+	userapi.Logout200Response
+	ctx context.Context
+}
+
+func (response Logout200ResponseWithoutCookie) VisitLogoutResponse(w http.ResponseWriter) error {
+	authCookie := http.Cookie{
+		Name:     "sessionId",
+		Value:    "",
+		Path:     "/",
+		MaxAge:   -1,
+		HttpOnly: true,
+		Secure:   false,
+		SameSite: http.SameSiteLaxMode,
+	}
+	http.SetCookie(w, &authCookie)
+	slog.InfoContext(response.ctx, "session cookie deleted -> user is logged out")
+
+	return response.Logout200Response.VisitLogoutResponse(w)
+}
+
+func (s *Server) Logout(ctx context.Context, request userapi.LogoutRequestObject) (userapi.LogoutResponseObject, error) {
+	err := s.store.Logout(ctx)
+	return Logout200ResponseWithoutCookie{ctx: ctx}, err
+}
+
+func (s *Server) CreateAccount(ctx context.Context, request accountsapi.CreateAccountRequestObject) (accountsapi.CreateAccountResponseObject, error) {
 	account, err := s.store.CreateAccount(ctx, request.Body.Name)
 	if err != nil {
 		return nil, err
 	}
 
-	return api.CreateAccount201JSONResponse(mapAccount(account)), nil
+	return accountsapi.CreateAccount201JSONResponse(mapAccount(account)), nil
 }
 
-func (s *Server) DeleteAccounts(ctx context.Context, request api.DeleteAccountsRequestObject) (api.DeleteAccountsResponseObject, error) {
+func (s *Server) DeleteAccounts(ctx context.Context, request accountsapi.DeleteAccountsRequestObject) (accountsapi.DeleteAccountsResponseObject, error) {
 	err := s.store.DeleteAccount(ctx, request.AccountId)
 	if err != nil {
 		return nil, err
 	}
 
-	return api.DeleteAccounts200Response{}, nil
+	return accountsapi.DeleteAccounts200Response{}, nil
 }
 
-func (s *Server) GetAccount(ctx context.Context, request api.GetAccountRequestObject) (api.GetAccountResponseObject, error) {
+func (s *Server) GetAccount(ctx context.Context, request accountsapi.GetAccountRequestObject) (accountsapi.GetAccountResponseObject, error) {
 	account, err := s.store.LoadAccount(ctx, request.AccountId)
 	if err != nil {
 		return nil, err
 	}
 
-	return api.GetAccount200JSONResponse(mapAccount(account)), nil
+	return accountsapi.GetAccount200JSONResponse(mapAccount(account)), nil
 }
 
-func (s *Server) UpdateAccount(ctx context.Context, request api.UpdateAccountRequestObject) (api.UpdateAccountResponseObject, error) {
+func (s *Server) UpdateAccount(ctx context.Context, request accountsapi.UpdateAccountRequestObject) (accountsapi.UpdateAccountResponseObject, error) {
 	account, err := s.store.UpdateAccount(ctx, request.AccountId, request.Body.Name, request.Body.StartBalance, request.Body.MonthlySavings, request.Body.Interest, request.Body.Years)
 	if err != nil {
 		return nil, err
 	}
 
-	return api.UpdateAccount200JSONResponse(mapAccount(account)), nil
+	return accountsapi.UpdateAccount200JSONResponse(mapAccount(account)), nil
 }
 
-func (s *Server) GetAccounts(ctx context.Context, request api.GetAccountsRequestObject) (api.GetAccountsResponseObject, error) {
+func (s *Server) GetAccounts(ctx context.Context, request accountsapi.GetAccountsRequestObject) (accountsapi.GetAccountsResponseObject, error) {
 	accounts, err := s.store.LoadAccounts(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	apiAccounts := make([]api.Account, 0, len(accounts))
+	apiAccounts := make([]accountsapi.Account, 0, len(accounts))
 	for i := range accounts {
 		apiAccounts = append(apiAccounts, mapAccount(accounts[i]))
 	}
 
-	return api.GetAccounts200JSONResponse(apiAccounts), nil
+	return accountsapi.GetAccounts200JSONResponse(apiAccounts), nil
 }
 
-func log(f api.StrictHandlerFunc, operationID string) api.StrictHandlerFunc {
+func logUserRequest(f userapi.StrictHandlerFunc, operationID string) userapi.StrictHandlerFunc {
 	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		slog.InfoContext(ctx, "incoming "+r.Method+" request to "+r.URL.Path)
 		return f(ctx, w, r, request)
 	}
 }
 
+func logAccountRequest(f accountsapi.StrictHandlerFunc, operationID string) accountsapi.StrictHandlerFunc {
+	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		slog.InfoContext(ctx, "incoming "+r.Method+" request to "+r.URL.Path)
+		return f(ctx, w, r, request)
+	}
+}
+
+func (s *Server) userAuth(f accountsapi.StrictHandlerFunc, operationID string) accountsapi.StrictHandlerFunc {
+	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		
+		// TODO: vielleicht besser
+		if strings.HasSuffix(r.URL.Path, "login") {
+			return f(ctx, w, r, request)
+		}
+
+		c, err := r.Cookie("sessionId")
+		if err != nil {
+			w.WriteHeader(200)
+			return nil, nil
+		}
+		userId, err := s.store.UserId(ctx, c.Value)
+		if err != nil {
+			w.WriteHeader(200)
+			return nil, nil
+		}
+
+		return f(context.WithValue(ctx, "userId", userId), w, r, request)
+	}
+}
+
+func (s *Server) accountsAuth(f accountsapi.StrictHandlerFunc, operationID string) accountsapi.StrictHandlerFunc {
+	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		slog.InfoContext(ctx, "check authorization")
+		c, err := r.Cookie("sessionId")
+		if err != nil {
+			slog.InfoContext(ctx, "no session cookie in request: "+err.Error())
+			w.WriteHeader(401)
+			return nil, nil
+		}
+		userId, err := s.store.UserId(ctx, c.Value)
+		if err != nil {
+			slog.InfoContext(ctx, "no userId for session cookie: "+err.Error())
+			w.WriteHeader(401)
+			return nil, nil
+		}
+
+		return f(context.WithValue(ctx, "userId", userId), w, r, request)
+	}
+}
+
 func (s *Server) ServeHTTP(port string) error {
 	slog.Info("listening on port " + port)
-	middleware := []api.StrictMiddlewareFunc{log}
-	return http.ListenAndServe(fmt.Sprintf(":%v", port), api.Handler(api.NewStrictHandler(s, middleware)))
+
+	userMiddleware := []accountsapi.StrictMiddlewareFunc{s.userAuth, logUserRequest}
+	userHandler := userapi.Handler(userapi.NewStrictHandler(s, userMiddleware))
+
+	accountMiddleware := []accountsapi.StrictMiddlewareFunc{s.accountsAuth, logAccountRequest}
+	accountHandler := accountsapi.Handler(accountsapi.NewStrictHandler(s, accountMiddleware))
+
+	return http.ListenAndServe(fmt.Sprintf(":%v", port), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasPrefix(r.URL.Path, "/api/login") || strings.HasPrefix(r.URL.Path, "/api/logout"):
+			slog.InfoContext(r.Context(), "forwarding to user api")
+			userHandler.ServeHTTP(w, r)
+		case strings.HasPrefix(r.URL.Path, "/api/accounts"):
+			slog.InfoContext(r.Context(), "forwarding to accounts api")
+			accountHandler.ServeHTTP(w, r)
+		default:
+			w.WriteHeader(404)
+		}
+	}))
 }

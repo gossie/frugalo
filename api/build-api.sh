@@ -1,6 +1,7 @@
 echo "generate API for backend"
 cd ../backend
-rm api/api.gen.go
+rm accountsapi/accounts.api.gen.go
+rm userapi/user.api.gen.go
 go generate ./...
 
 echo "generate API for frontend"

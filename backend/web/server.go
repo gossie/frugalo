@@ -144,6 +144,15 @@ func (s *Server) GetRetirementPhase(ctx context.Context, request accountsapi.Get
 	return accountsapi.GetRetirementPhase200JSONResponse(mapRetirementPhase(retirementPhase)), nil
 }
 
+func (s *Server) UpdateRetirementPhase(ctx context.Context, request accountsapi.UpdateRetirementPhaseRequestObject) (accountsapi.UpdateRetirementPhaseResponseObject, error) {
+	retirementPhase, err := s.store.UpdateRetirementPhase(ctx, request.Body.MonthlyAmount, request.Body.RetirementYears, request.Body.MonthlyPension, request.Body.YearsWithoutPension)
+	if err != nil {
+		return nil, err
+	}
+
+	return accountsapi.UpdateRetirementPhase200JSONResponse(mapRetirementPhase(retirementPhase)), nil
+}
+
 func logUserRequest(f userapi.StrictHandlerFunc, operationID string) userapi.StrictHandlerFunc {
 	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		slog.InfoContext(ctx, "incoming "+r.Method+" request to "+r.URL.Path)

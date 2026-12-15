@@ -90,6 +90,23 @@ paths:
                 $ref: '#/components/schemas/RetirementPhase'
         '401':
           description: Unauthorized
+    put:
+      operationId: updateRetirementPhase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetirementPhase'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RetirementPhase'
+        '401':
+          description: Unauthorized
 
 components:
   schemas:

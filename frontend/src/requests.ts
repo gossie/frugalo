@@ -72,3 +72,14 @@ export function getAccounts(): Promise<Account[]> {
 export function getRetirementPhase(): Promise<RetirementPhase> {
     return accountApi.getRetirementPhase()
 }
+
+export function updateRetirementPhase(monthlyAmount: number, retirementYears: number, monthlyPension: number, yearsWithoutPension: number): Promise<RetirementPhase> {
+    return accountApi.updateRetirementPhase({
+        retirementPhase: {
+            monthlyAmount,
+            retirementYears,
+            monthlyPension, 
+            yearsWithoutPension
+        }
+    })
+}

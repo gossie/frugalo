@@ -47,15 +47,19 @@ function App() {
       <div><button onClick={performLogout}>Logout</button></div>
       <h1>Ansparphase</h1>
       <AccountForm onAccountCreation={onCreation}/>
-      <AccountList accounts={accounts} onAccountUpdate={loadAccounts} onAccountDeletion={loadAccounts} />
-      <div>
-        <b>Vermögen: </b>{currency(accounts.map(a => a.balance).reduce((p, c) => p + c, 0))}
-      </div>
-      <div>
-        <PieChart accounts={accounts} />
+      <div className="horizontal evenly-distributed">
+        <AccountList accounts={accounts} onAccountUpdate={loadAccounts} onAccountDeletion={loadAccounts} />
+        <div>
+          <div>
+            <b>Vermögen: </b>{currency(accounts.map(a => a.balance).reduce((p, c) => p + c, 0))}
+          </div>
+          <div>
+            <PieChart accounts={accounts} />
+          </div>
+        </div>
       </div>
       <h1>Entsparphase</h1>
-      <RetirementForm retirementPhase={retirementPhase} />
+      { retirementPhase && <RetirementForm retirementPhase={retirementPhase} /> }
     </>
   )
 }

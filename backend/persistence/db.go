@@ -163,3 +163,20 @@ func (s *Store) LoadRetirementPhase(ctx context.Context) (RetirementPhase, error
 	err := row.Scan(&monthlyAmount, &retirementYears, &monthlyPension, &yearsWithoutPension)
 	return NewRetirementPhase(monthlyAmount, retirementYears, monthlyPension, yearsWithoutPension), err
 }
+
+func (s *Store) UpdateRetirementPhase(ctx context.Context, monthlyAmount float64, retirementYears int, monthlyPension float64, yearsWithoutPensionn int) (RetirementPhase, error) {
+	userId := ctx.Value("userId")
+	slog.InfoContext(ctx, fmt.Sprintf("update retirement phase of user with ID %v", userId))
+
+	sqlStatement := `
+		UPDATE retirement_phase
+		SET monthly_amount = $2, retirement_years = $3, monthly_pension = $4, years_without_pension = $5
+		WHERE user_id = $1
+	`
+	_, err := s.db.ExecContext(ctx, sqlStatement, userId, monthlyAmount, retirementYears, monthlyPension, yearsWithoutPensionn)
+	if err != nil {
+		return RetirementPhase{}, err
+	}
+
+	return s.LoadRetirementPhase(ctx)
+}

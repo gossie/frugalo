@@ -22,11 +22,8 @@ function SavingForm(props: SavingPlanProps) {
       return
     }
 
-    const timeoutId = setTimeout(() => {
-      updateAccount(props.account.id, props.account.name, startBalance, monthlySavings, interest / 100, years)
-        .then(props.onUpdateAccount)
-      }, 50)
-    return () => clearTimeout(timeoutId)
+    updateAccount(props.account.id, props.account.name, startBalance, monthlySavings, interest / 100, years)
+      .then(props.onUpdateAccount)
   }, [startBalance, monthlySavings, interest, years])
 
   return (

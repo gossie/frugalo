@@ -21,6 +21,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginError'
+  /api/logout:
+    post:
+      operationId: logout
+      responses:
+        '200':
+          description: Login successful
 
 components:
   schemas:

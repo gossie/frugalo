@@ -2,7 +2,7 @@ import { useState, type SubmitEvent } from "react"
 import LabeledInput from "./controls/LabeledInput"
 import { login } from "./requests"
 import { useNavigate } from "react-router"
-import type { LoginError } from "./api/user"
+import type { LoginError, ResponseError } from "./api/user"
 
 function Login() {
     const [email, setEmail] = useState("")
@@ -16,7 +16,8 @@ function Login() {
         setErrorMsg("")
         login(email, password)
             .then(() => navigate("/frugalo"))
-            .catch((err: LoginError) => setErrorMsg(err.msg))
+            .catch((err: ResponseError) => err.response.json()
+                .then((err: LoginError) => setErrorMsg(err.msg)))
     }
 
     return (

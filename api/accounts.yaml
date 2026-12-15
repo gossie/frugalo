@@ -15,6 +15,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Account'
+        '401':
+          description: Unauthorized
     post:
       operationId: createAccount
       requestBody:
@@ -30,6 +32,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Account'
+        '401':
+          description: Unauthorized
   /api/accounts/{accountId}:
     parameters:
       - name: accountId
@@ -47,6 +51,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Account'
+        '401':
+          description: Unauthorized
     put:
       operationId: updateAccount
       requestBody:
@@ -62,12 +68,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Account'
+        '401':
+          description: Unauthorized
         
     delete:
       operationId: deleteAccounts
       responses:
         '200':
           description: Account deleted
+        '401':
+          description: Unauthorized
 
 components:
   schemas:

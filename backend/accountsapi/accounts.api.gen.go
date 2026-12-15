@@ -335,6 +335,14 @@ func (response GetAccounts200JSONResponse) VisitGetAccountsResponse(w http.Respo
 	return err
 }
 
+type GetAccounts401Response struct {
+}
+
+func (response GetAccounts401Response) VisitGetAccountsResponse(w http.ResponseWriter) error {
+	w.WriteHeader(401)
+	return nil
+}
+
 type CreateAccountRequestObject struct {
 	Body *CreateAccountJSONRequestBody
 }
@@ -357,6 +365,14 @@ func (response CreateAccount201JSONResponse) VisitCreateAccountResponse(w http.R
 	return err
 }
 
+type CreateAccount401Response struct {
+}
+
+func (response CreateAccount401Response) VisitCreateAccountResponse(w http.ResponseWriter) error {
+	w.WriteHeader(401)
+	return nil
+}
+
 type DeleteAccountsRequestObject struct {
 	AccountId int `json:"accountId"`
 }
@@ -370,6 +386,14 @@ type DeleteAccounts200Response struct {
 
 func (response DeleteAccounts200Response) VisitDeleteAccountsResponse(w http.ResponseWriter) error {
 	w.WriteHeader(200)
+	return nil
+}
+
+type DeleteAccounts401Response struct {
+}
+
+func (response DeleteAccounts401Response) VisitDeleteAccountsResponse(w http.ResponseWriter) error {
+	w.WriteHeader(401)
 	return nil
 }
 
@@ -395,6 +419,14 @@ func (response GetAccount200JSONResponse) VisitGetAccountResponse(w http.Respons
 	return err
 }
 
+type GetAccount401Response struct {
+}
+
+func (response GetAccount401Response) VisitGetAccountResponse(w http.ResponseWriter) error {
+	w.WriteHeader(401)
+	return nil
+}
+
 type UpdateAccountRequestObject struct {
 	AccountId int `json:"accountId"`
 	Body      *UpdateAccountJSONRequestBody
@@ -416,6 +448,14 @@ func (response UpdateAccount200JSONResponse) VisitUpdateAccountResponse(w http.R
 	w.WriteHeader(200)
 	_, err := buf.WriteTo(w)
 	return err
+}
+
+type UpdateAccount401Response struct {
+}
+
+func (response UpdateAccount401Response) VisitUpdateAccountResponse(w http.ResponseWriter) error {
+	w.WriteHeader(401)
+	return nil
 }
 
 // StrictServerInterface represents all server handlers.
@@ -624,15 +664,16 @@ func (sh *strictHandler) UpdateAccount(w http.ResponseWriter, r *http.Request, a
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"3FVNb9swDP0rAbejEafrzbe0BYZgGDCs2KnogbGYRIVNqRJdwAj83wdJTprE7pqi2w49mRAl8r3HD2+h",
-	"NLU1TCweii34ckM1RnNelqZhCaZ1xpITTdGxxAq5pGCujKtRoABlmmVFkIG0lqAAbuolOegy0Cpc7I81",
-	"C637cxZy5OXMMLVh2VTtLT5pXvszHzHWdJDdi9O8Dg4v6OTqTTxaQufHqHQZOHpstCMFxV3g2yc+STPg",
-	"cKDBLny2F/d+D8EsH6iUAKGvyPUGeU0/6bEhP1KejyrsuKYHEg7kTZHHlLx2hEK9ni8q+QLLMVzDJF3s",
-	"8ZWJAbRUwffdMLWT+Y8FZPBEzmvDUMDFdDadBVTGEqPVUMDldDa9hAwsyiZCydHqHBPeeLCmCDjARdGG",
-	"FwoK+Eoy390JIL017BOXL7NZ+JSGhdJQo7WVLuPj/MEbfh7/YGmhOj787GgFBXzKnxdFnq75vE8G3Z49",
-	"OodtIq/Il05bSSRvLTpbISefNX4E/lFVIKlMXq6Mat+E/U+QRyvfHddUXEPdQL+Lv4ZhL9tQpgRPBVeX",
-	"HVc93/bWQnUhg6KKhIYq3sTzV/rgOGt/eZJCqgTslQ57b4O9X6AwHg5rEgr74+6U1OJmoshPvhkWk5Yt",
-	"FHGgdvu5gL2gcFr+7ADpYC/dZ2CbEXF+WfXP+3f0H3BW//7v8nRd93sA",
+	"3FVNa9tAEP0rZtqjsJSmJ92cBIophdKQU8hhrB3bG6TZze4ooBr997Ja2bEtpbHpB6UnDav5eO/NzO4G",
+	"ClNZw8TiId+AL9ZUYWfOisLULMG0zlhyoqn7scASuaBgLo2rUCAHZepFSZCANJYgB66rBTloE9AqOPbH",
+	"moVW/TkLOfJyYprKsKzL5hafNa/8iUGMFe1V9+I0r8IPL+jk6iweDaHzY1TaBBw91dqRgvw+8O0LH5UZ",
+	"cNjTYJs+2Yn7sINgFo9USIDQd+R6jbyib/RUkx9pz/8q7LimexIO5I2Zx5S8doRCvZ6vKvkKyzFcwyJt",
+	"N+NL0yXQUoZ/XwxTM5l9nUMCz+S8Ngw5XEyzaRZQGUuMVkMOl9NsegkJWJR1ByVFq1OMeLuDFXWAA1wU",
+	"bXiuIIdPJLOtTwDprWEfuXzIsvApDAvFpUZrS110wemjN/yy/sHSQlUX+N7REnJ4l75cFGl082lfDNod",
+	"e3QOm0hekS+cthJJ3lp0tkQOvh+zi5D50OGOsZa1cfo7qZjAGj/C8aB1EFtBXq6Mas4i+DNeo+PRHjZe",
+	"XE3tQOSL34Zhp+1QywhPnSxlmxzOT7rprblqY3RJQkOpb7rzNybqsHTvPIkp1RndfmOgf3We/5LUYWUd",
+	"ViQU7rT7Y/f5zUSRn3w2LCY+AJB3S759M3LYtQaOpy3ZozO4Kx8SsPWIgndW/fF1GX2XTlqXf7KHbdv+",
+	"GAA=",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

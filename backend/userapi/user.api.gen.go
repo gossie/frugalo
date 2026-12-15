@@ -39,6 +39,9 @@ type ServerInterface interface {
 
 	// (POST /api/login)
 	Login(w http.ResponseWriter, r *http.Request)
+
+	// (POST /api/logout)
+	Logout(w http.ResponseWriter, r *http.Request)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -55,6 +58,20 @@ func (siw *ServerInterfaceWrapper) Login(w http.ResponseWriter, r *http.Request)
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.Login(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Logout operation middleware
+func (siw *ServerInterfaceWrapper) Logout(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Logout(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -185,6 +202,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	}
 
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/login", wrapper.Login)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/logout", wrapper.Logout)
 
 	return m
 }
@@ -219,11 +237,29 @@ func (response Login401JSONResponse) VisitLoginResponse(w http.ResponseWriter) e
 	return err
 }
 
+type LogoutRequestObject struct {
+}
+
+type LogoutResponseObject interface {
+	VisitLogoutResponse(w http.ResponseWriter) error
+}
+
+type Logout200Response struct {
+}
+
+func (response Logout200Response) VisitLogoutResponse(w http.ResponseWriter) error {
+	w.WriteHeader(200)
+	return nil
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 
 	// (POST /api/login)
 	Login(ctx context.Context, request LoginRequestObject) (LoginResponseObject, error)
+
+	// (POST /api/logout)
+	Logout(ctx context.Context, request LogoutRequestObject) (LogoutResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -299,17 +335,41 @@ func (sh *strictHandler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// Logout operation middleware
+func (sh *strictHandler) Logout(w http.ResponseWriter, r *http.Request) {
+	var request LogoutRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.Logout(ctx, request.(LogoutRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "Logout")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(LogoutResponseObject); ok {
+		if err := validResponse.VisitLogoutResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"rFLBTsMwDP2VyXCs2o5x6g0kDpM4IKSdEIeQelumNs5sFzSm/DtKIjSmIXHhlLTv+fk9O0ewNAby6FWg",
-	"O4LYLY4mXx9p4/wDM3H6CkwBWR1mbJRNOvQQEDoQZec3EGMFjPvJMfbQvWTSa/VNorcdWoVYFeFn3E8o",
-	"eimNo3HDL+IVBCPyQdz/3blo/Ki4tJFKnF9TFnM6JGwlyLO7pyVU8I4sjjx0MK/buk3tKaA3wUEHi7qt",
-	"F1let9lzY4JrhhQr56GSK6Uy6sgve+hKaig+UfSe+kMiWfKKPvNNCIOzuaLZCfnTPtLtmnENHVw1p4U1",
-	"BZXmbKLxfBrKE+YfEshLmfFN26ajR7HsgpagWWQmk7Uosp6GlPm2nf+vyfKessXz7itvJt0Su0/sEx5j",
-	"/BoA",
+	"rFLBauMwEP2VMLtHYzubPfm2Cz0EeiiFnEoPqjxJFGyNMjNqSYP/vUiiTUNKC6W+SPabefPeGx/B0hjI",
+	"o1eB7ghitziafL2mjfNXzMTpLTAFZHWYsVE26dBDQOhAlJ3fwDRVwLiPjrGH7i4X3VevRfSwQ6swVYX4",
+	"FvcRRS+pcTRu+IC8gmBEnoj7rycXjncdlzJSi/NrymROh4StBHn272YJFTwiiyMPHczrtm7TeAroTXDQ",
+	"waJu60Wm123W3JjgmiHZyn6o+EqujDryyx664hqKThT9T/0hFVnyij7XmxAGZ3NHsxPyp32k22/GNXTw",
+	"qzktrCmoNGeJTudpKEfMHySQl5Lxn7ZNR49i2QUtRjPJTKK1KLKOQ/L8t53/rMjyP2WJ59NX3kTdErtn",
+	"7BM+VW+pUtRPY0349wzm52UA",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

@@ -1,5 +1,6 @@
-import { Configuration as AccountConfig, DefaultApi as AccountApi, type Account } from "./api/accounts";
+import { Configuration as AccountConfig, DefaultApi as AccountApi, type Account, type ResponseContext } from "./api/accounts";
 import { Configuration as UserConfig, DefaultApi as UserApi } from "./api/user";
+import { navigateTo } from "./navigation";
 
 const userApi = new UserApi(new UserConfig({
     basePath: ""
@@ -8,6 +9,16 @@ const userApi = new UserApi(new UserConfig({
 const accountApi = new AccountApi(new AccountConfig({
     basePath: ""
 }))
+    .withMiddleware({
+        post: (ctx:ResponseContext) => {
+            if (ctx.response.status === 401) {
+                return new Promise(() => navigateTo("/"))
+            }
+            return Promise.resolve()
+        },
+    })
+
+
 
 export function login(email: string, password: string): Promise<void> {
     return userApi.login({
@@ -16,6 +27,10 @@ export function login(email: string, password: string): Promise<void> {
             password: password
         }
     })
+}
+
+export function logout(): Promise<void> {
+    return userApi.logout()
 }
 
 export function createAccount(name: string): Promise<Account> {

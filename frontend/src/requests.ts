@@ -1,4 +1,4 @@
-import { Configuration as AccountConfig, DefaultApi as AccountApi, type Account, type ResponseContext } from "./api/accounts";
+import { Configuration as AccountConfig, DefaultApi as AccountApi, type Account, type ResponseContext, type RetirementPhase } from "./api/accounts";
 import { Configuration as UserConfig, DefaultApi as UserApi } from "./api/user";
 import { navigateTo } from "./navigation";
 
@@ -67,4 +67,8 @@ export function updateAccount(id: number, name: string, startBalance: number, mo
 
 export function getAccounts(): Promise<Account[]> {
     return accountApi.getAccounts()
+}
+
+export function getRetirementPhase(): Promise<RetirementPhase> {
+    return accountApi.getRetirementPhase()
 }

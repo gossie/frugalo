@@ -16,3 +16,12 @@ func mapAccount(account persistence.Account) accountsapi.Account {
 		Years:          account.Years(),
 	}
 }
+
+func mapRetirementPhase(retirementPhase persistence.RetirementPhase) accountsapi.RetirementPhase {
+	return accountsapi.RetirementPhase{
+		MonthlyAmount:       retirementPhase.MonthlyAmount(),
+		RetirementYears:     retirementPhase.RetirementYears(),
+		MonthlyPension:      retirementPhase.MonthlyPension(),
+		YearsWithoutPension: retirementPhase.YearsWithoutPension(),
+	}
+}

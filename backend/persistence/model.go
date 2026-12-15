@@ -23,14 +23,7 @@ type Account struct {
 }
 
 func NewAccount(id int, name string, startBalance, monthlySavings, interestRate float64, years int) Account {
-	return Account{
-		id:             id,
-		name:           name,
-		startBalance:   startBalance,
-		monthlySavings: monthlySavings,
-		interestRate:   interestRate,
-		years:          years,
-	}
+	return Account{id, name, startBalance, monthlySavings, interestRate, years}
 }
 
 func (a Account) Id() int {
@@ -76,4 +69,31 @@ func (a Account) Calculate() []Year {
 		years = append(years, Year{counter: year + 1, balance: currentBalance})
 	}
 	return years
+}
+
+type RetirementPhase struct {
+	monthlyAmount       float64
+	retirementYears     int
+	monthlyPension      float64
+	yearsWithoutPension int
+}
+
+func (r RetirementPhase) YearsWithoutPension() int {
+	return r.yearsWithoutPension
+}
+
+func (r RetirementPhase) MonthlyPension() float64 {
+	return r.monthlyPension
+}
+
+func (r RetirementPhase) RetirementYears() int {
+	return r.retirementYears
+}
+
+func (r RetirementPhase) MonthlyAmount() float64 {
+	return r.monthlyAmount
+}
+
+func NewRetirementPhase(monthlyAmount float64, retirementYears int, monthlyPension float64, yearsWithoutPension int) RetirementPhase {
+	return RetirementPhase{monthlyAmount, retirementYears, monthlyPension, yearsWithoutPension}
 }

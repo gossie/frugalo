@@ -135,6 +135,15 @@ func (s *Server) GetAccounts(ctx context.Context, request accountsapi.GetAccount
 	return accountsapi.GetAccounts200JSONResponse(apiAccounts), nil
 }
 
+func (s *Server) GetRetirementPhase(ctx context.Context, request accountsapi.GetRetirementPhaseRequestObject) (accountsapi.GetRetirementPhaseResponseObject, error) {
+	retirementPhase, err := s.store.LoadRetirementPhase(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return accountsapi.GetRetirementPhase200JSONResponse(mapRetirementPhase(retirementPhase)), nil
+}
+
 func logUserRequest(f userapi.StrictHandlerFunc, operationID string) userapi.StrictHandlerFunc {
 	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		slog.InfoContext(ctx, "incoming "+r.Method+" request to "+r.URL.Path)
@@ -151,7 +160,7 @@ func logAccountRequest(f accountsapi.StrictHandlerFunc, operationID string) acco
 
 func (s *Server) userAuth(f accountsapi.StrictHandlerFunc, operationID string) accountsapi.StrictHandlerFunc {
 	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
-		
+
 		// TODO: vielleicht besser
 		if strings.HasSuffix(r.URL.Path, "login") {
 			return f(ctx, w, r, request)
@@ -206,7 +215,7 @@ func (s *Server) ServeHTTP(port string) error {
 		case strings.HasPrefix(r.URL.Path, "/api/login") || strings.HasPrefix(r.URL.Path, "/api/logout"):
 			slog.InfoContext(r.Context(), "forwarding to user api")
 			userHandler.ServeHTTP(w, r)
-		case strings.HasPrefix(r.URL.Path, "/api/accounts"):
+		case strings.HasPrefix(r.URL.Path, "/api/accounts") || strings.HasPrefix(r.URL.Path, "/api/retirement-phase"):
 			slog.InfoContext(r.Context(), "forwarding to accounts api")
 			accountHandler.ServeHTTP(w, r)
 		default:

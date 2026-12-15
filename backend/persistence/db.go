@@ -62,7 +62,7 @@ func (s *Store) UserId(ctx context.Context, sessionId string) (int, error) {
 
 func (s *Store) CreateAccount(ctx context.Context, name string) (Account, error) {
 	var accountId int
-	err := s.db.QueryRowContext(ctx, "INSERT INTO accounts (name, userId) VALUES ($1, $2) RETURNING id", name, ctx.Value("userId")).Scan(&accountId)
+	err := s.db.QueryRowContext(ctx, "INSERT INTO accounts (name, user_id) VALUES ($1, $2) RETURNING id", name, ctx.Value("userId")).Scan(&accountId)
 	if err != nil {
 		return Account{}, err
 	}
@@ -73,7 +73,7 @@ func (s *Store) UpdateAccount(ctx context.Context, id int, name string, startBal
 	sqlStatement := `
 		UPDATE accounts
 		SET name = $3, start_balance = $4, monthly_savings = $5, interest = $6, years = $7
-		WHERE id = $1 AND userId = $2
+		WHERE id = $1 AND user_id = $2
 	`
 	_, err := s.db.ExecContext(ctx, sqlStatement, id, ctx.Value("userId"), name, startBalance, monthlySavings, interest, years)
 	if err != nil {
@@ -84,7 +84,7 @@ func (s *Store) UpdateAccount(ctx context.Context, id int, name string, startBal
 }
 
 func (s *Store) DeleteAccount(ctx context.Context, accountId int) error {
-	_, err := s.db.ExecContext(ctx, "DELETE FROM accounts WHERE id = $1 AND userId = $2", accountId, ctx.Value("userId"))
+	_, err := s.db.ExecContext(ctx, "DELETE FROM accounts WHERE id = $1 AND user_id = $2", accountId, ctx.Value("userId"))
 	if err != nil {
 		return err
 	}
@@ -95,7 +95,7 @@ func (s *Store) LoadAccount(ctx context.Context, accountId int) (Account, error)
 	sqlStatement := `
 		SELECT a.id, a.name, a.start_balance, a.monthly_savings, a.interest, a.years
 		FROM accounts a
-		WHERE a.id = $1 AND a.userId = $2
+		WHERE a.id = $1 AND a.user_id = $2
 	`
 	row := s.db.QueryRowContext(ctx, sqlStatement, accountId, ctx.Value("userId"))
 
@@ -117,7 +117,7 @@ func (s *Store) LoadAccounts(ctx context.Context) ([]Account, error) {
 	sqlStatement := `
 		SELECT a.id, a.name, a.start_balance, a.monthly_savings, a.interest, a.years
 		FROM accounts a
-		WHERE a.userId = $1
+		WHERE a.user_id = $1
 		ORDER BY a.id
 	`
 	rows, err := s.db.QueryContext(ctx, sqlStatement, userId)
@@ -142,4 +142,24 @@ func (s *Store) LoadAccounts(ctx context.Context) ([]Account, error) {
 	}
 
 	return accounts, rows.Err()
+}
+
+func (s *Store) LoadRetirementPhase(ctx context.Context) (RetirementPhase, error) {
+	userId := ctx.Value("userId")
+	slog.InfoContext(ctx, fmt.Sprintf("load retirment phase for user with ID %v", userId))
+
+	sqlStatement := `
+		SELECT rp.monthly_amount, rp.retirement_years, rp.monthly_pension, rp.years_without_pension
+		FROM retirement_phase rp
+		WHERE rp.user_id = $1
+	`
+	row := s.db.QueryRowContext(ctx, sqlStatement, userId)
+
+	var monthlyAmount float64
+	var retirementYears int
+	var monthlyPension float64
+	var yearsWithoutPension int
+
+	err := row.Scan(&monthlyAmount, &retirementYears, &monthlyPension, &yearsWithoutPension)
+	return NewRetirementPhase(monthlyAmount, retirementYears, monthlyPension, yearsWithoutPension), err
 }

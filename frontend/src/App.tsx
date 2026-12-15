@@ -2,15 +2,18 @@ import { useCallback, useEffect, useState } from 'react'
 import './App.css'
 import AccountForm from './saving-phase/AccountForm'
 import AccountList from './saving-phase/AccountList'
-import { getAccounts, logout } from './requests'
+import { getAccounts, getRetirementPhase, logout } from './requests'
 import PieChart from './PieChart'
 import { currency } from './utils'
-import type { Account } from './api/accounts'
+import type { Account, RetirementPhase } from './api/accounts'
 import { useNavigate } from 'react-router'
 import { setNavigator } from './navigation'
+import RetirementForm from './retirement-phase/RetirementForm'
 
 function App() {
   const [accounts, setAccounts] = useState<Account[]>([])
+  const [retirementPhase, setRetirementPhase] = useState<RetirementPhase>()
+
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -19,12 +22,11 @@ function App() {
   }, [navigate])
 
   const loadAccounts = useCallback(() => {
-    console.log("loading accounts")
     getAccounts()
-      .then((a) => {
-        console.log("setting accounts")
-        setAccounts(a)
-      })
+      .then(setAccounts)
+
+    getRetirementPhase()
+      .then(setRetirementPhase)
   }, [])
 
   useEffect(() => {
@@ -53,6 +55,7 @@ function App() {
         <PieChart accounts={accounts} />
       </div>
       <h1>Entsparphase</h1>
+      <RetirementForm retirementPhase={retirementPhase} />
     </>
   )
 }

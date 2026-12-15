@@ -45,6 +45,14 @@ type CreateAccountRequest struct {
 	Name string `json:"name"`
 }
 
+// RetirementPhase defines model for RetirementPhase.
+type RetirementPhase struct {
+	MonthlyAmount       float64 `json:"monthlyAmount"`
+	MonthlyPension      float64 `json:"monthlyPension"`
+	RetirementYears     int     `json:"retirementYears"`
+	YearsWithoutPension int     `json:"yearsWithoutPension"`
+}
+
 // CreateAccountJSONRequestBody defines body for CreateAccount for application/json ContentType.
 type CreateAccountJSONRequestBody = CreateAccountRequest
 
@@ -68,6 +76,9 @@ type ServerInterface interface {
 
 	// (PUT /api/accounts/{accountId})
 	UpdateAccount(w http.ResponseWriter, r *http.Request, accountId int)
+
+	// (GET /api/retirement-phase)
+	GetRetirementPhase(w http.ResponseWriter, r *http.Request)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -176,6 +187,20 @@ func (siw *ServerInterfaceWrapper) UpdateAccount(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UpdateAccount(w, r, accountId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetRetirementPhase operation middleware
+func (siw *ServerInterfaceWrapper) GetRetirementPhase(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRetirementPhase(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -310,6 +335,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/accounts/{accountId}", wrapper.DeleteAccounts)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/accounts/{accountId}", wrapper.GetAccount)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/accounts/{accountId}", wrapper.UpdateAccount)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/retirement-phase", wrapper.GetRetirementPhase)
 
 	return m
 }
@@ -458,6 +484,35 @@ func (response UpdateAccount401Response) VisitUpdateAccountResponse(w http.Respo
 	return nil
 }
 
+type GetRetirementPhaseRequestObject struct {
+}
+
+type GetRetirementPhaseResponseObject interface {
+	VisitGetRetirementPhaseResponse(w http.ResponseWriter) error
+}
+
+type GetRetirementPhase200JSONResponse RetirementPhase
+
+func (response GetRetirementPhase200JSONResponse) VisitGetRetirementPhaseResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRetirementPhase401Response struct {
+}
+
+func (response GetRetirementPhase401Response) VisitGetRetirementPhaseResponse(w http.ResponseWriter) error {
+	w.WriteHeader(401)
+	return nil
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 
@@ -475,6 +530,9 @@ type StrictServerInterface interface {
 
 	// (PUT /api/accounts/{accountId})
 	UpdateAccount(ctx context.Context, request UpdateAccountRequestObject) (UpdateAccountResponseObject, error)
+
+	// (GET /api/retirement-phase)
+	GetRetirementPhase(ctx context.Context, request GetRetirementPhaseRequestObject) (GetRetirementPhaseResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -659,21 +717,46 @@ func (sh *strictHandler) UpdateAccount(w http.ResponseWriter, r *http.Request, a
 	}
 }
 
+// GetRetirementPhase operation middleware
+func (sh *strictHandler) GetRetirementPhase(w http.ResponseWriter, r *http.Request) {
+	var request GetRetirementPhaseRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetRetirementPhase(ctx, request.(GetRetirementPhaseRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRetirementPhase")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRetirementPhaseResponseObject); ok {
+		if err := validResponse.VisitGetRetirementPhaseResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"3FVNa9tAEP0rZtqjsJSmJ92cBIophdKQU8hhrB3bG6TZze4ooBr997Ja2bEtpbHpB6UnDav5eO/NzO4G",
-	"ClNZw8TiId+AL9ZUYWfOisLULMG0zlhyoqn7scASuaBgLo2rUCAHZepFSZCANJYgB66rBTloE9AqOPbH",
-	"moVW/TkLOfJyYprKsKzL5hafNa/8iUGMFe1V9+I0r8IPL+jk6iweDaHzY1TaBBw91dqRgvw+8O0LH5UZ",
-	"cNjTYJs+2Yn7sINgFo9USIDQd+R6jbyib/RUkx9pz/8q7LimexIO5I2Zx5S8doRCvZ6vKvkKyzFcwyJt",
-	"N+NL0yXQUoZ/XwxTM5l9nUMCz+S8Ngw5XEyzaRZQGUuMVkMOl9NsegkJWJR1ByVFq1OMeLuDFXWAA1wU",
-	"bXiuIIdPJLOtTwDprWEfuXzIsvApDAvFpUZrS110wemjN/yy/sHSQlUX+N7REnJ4l75cFGl082lfDNod",
-	"e3QOm0hekS+cthJJ3lp0tkQOvh+zi5D50OGOsZa1cfo7qZjAGj/C8aB1EFtBXq6Mas4i+DNeo+PRHjZe",
-	"XE3tQOSL34Zhp+1QywhPnSxlmxzOT7rprblqY3RJQkOpb7rzNybqsHTvPIkp1RndfmOgf3We/5LUYWUd",
-	"ViQU7rT7Y/f5zUSRn3w2LCY+AJB3S759M3LYtQaOpy3ZozO4Kx8SsPWIgndW/fF1GX2XTlqXf7KHbdv+",
-	"GAA=",
+	"3FVNa9w8EP4ry7zv0V1vmp582yQQllIICaGUkIPWmqwV7JEijQPb4P9eZHk/re16aZNDTxbyaOb5mJHe",
+	"INeV0YTEDrI3cHmBlWiX0zzXNbFfGqsNWlbY/piLUlCOfvmkbSUYMpC6npcICfDSIGRAdTVHC00CSvrA",
+	"blsR46LbJ0aLjgemqTRxUS7vxKuihRt4iESFW9UdW0UL/8OxsHxxEo8lCutiVJoELL7UyqKE7MHz7Qrv",
+	"lelx2NJglT5Zi/u4hqDnz5izh9A5clkIWuAtvtToIvb8q8LGNd2SsCdvyBxT8tKiYOz0PKjkAZYxXLEi",
+	"t8jKYoXEN4Vw2M/fAZ5WqzkbbtcNklOaBh6yayQ/DondqfVdcaFr3kp/xJVdDv1SPcTxQn39mvaOeNIt",
+	"BsWl//dNEy5H05sZJPCKNkCEs/FkPPEMtEESRkEG5+PJ+BwSMIKLlm4qjEpF8LvdWGCruLdDsNI0k5DB",
+	"NfJ0FeOpOKPJBa8+Tyb+k2tiDGYJY0qVt4fTZ6dpc336lWKs2oP/W3yCDP5LNxdtGsJc2hWDZs1eWCuW",
+	"gbxEl1tlOJC8M8KaUpCP/TI585l3A+5J1Fxoq36iDAmMdhGOO60PwUx0fKHl8iSCv+MVHa9mt3XY1tj0",
+	"RD77axjW2va1DPDkYCmbZLd/0rduNZNNOF0iY1/qq3b/SEftlu6CRyGlPMHtIw39p/38QVL7kbWiQkZ/",
+	"TT3sh8+uRhLd6Ksm1uEBhawd8tWbm8HaGtjvtmSLTu9We0zA1BEF741893GJvuuDxuVDPAwSnD4um6fg",
+	"k1k9gIe6dP+tfEem+6UijK+RRxv0o4B+MP2m+TUA",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

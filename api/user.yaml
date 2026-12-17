@@ -3,6 +3,30 @@ info:
   title: User API
   version: 1.0.0
 paths:
+  /api/register:
+    post:
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: Register successful
+        '400':
+          description: Password and password confirmation differ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterError'
+        '409':
+          description: If a user with that email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterError'
   /api/login:
     post:
       operationId: login
@@ -30,6 +54,28 @@ paths:
 
 components:
   schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+        - passwordConfirm
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        passwordConfirm:
+          type: string
+
+    RegisterError:
+      type: object
+      required:
+        - msg
+      properties:
+        msg:
+          type: string
+
     LoginRequest:
       type: object
       required:

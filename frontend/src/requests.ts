@@ -18,7 +18,15 @@ const accountApi = new AccountApi(new AccountConfig({
         },
     })
 
-
+export function register(email: string, password: string, passwordConfirm: string): Promise<void> {
+    return userApi.register({
+        registerRequest: {
+            email: email,
+            password: password, 
+            passwordConfirm: passwordConfirm
+        }
+    })
+}
 
 export function login(email: string, password: string): Promise<void> {
     return userApi.login({

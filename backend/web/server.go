@@ -27,6 +27,19 @@ func NewServer(store *persistence.Store) *Server {
 	return &s
 }
 
+func (s *Server) Register(ctx context.Context, request userapi.RegisterRequestObject) (userapi.RegisterResponseObject, error) {
+	if request.Body.Password != request.Body.PasswordConfirm {
+		return userapi.Register400JSONResponse{Msg: "password and password confirmation do not match"}, nil
+	}
+
+	err := s.store.CreateUser(ctx, request.Body.Email, request.Body.Password)
+	if err != nil {
+		return userapi.Register409JSONResponse{Msg: "email is already taken"}, nil
+	}
+
+	return userapi.Register200Response{}, nil
+}
+
 type Login200ResponseWithCookie struct {
 	userapi.Login200Response
 	sessionId string
@@ -181,7 +194,7 @@ func (s *Server) userAuth(f accountsapi.StrictHandlerFunc, operationID string) a
 	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 
 		// TODO: vielleicht besser
-		if strings.HasSuffix(r.URL.Path, "login") {
+		if strings.HasSuffix(r.URL.Path, "login") || strings.HasSuffix(r.URL.Path, "register") {
 			return f(ctx, w, r, request)
 		}
 
@@ -231,7 +244,7 @@ func (s *Server) ServeHTTP(port string) error {
 
 	return http.ListenAndServe(fmt.Sprintf(":%v", port), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
-		case strings.HasPrefix(r.URL.Path, "/api/login") || strings.HasPrefix(r.URL.Path, "/api/logout"):
+		case strings.HasPrefix(r.URL.Path, "/api/register") || strings.HasPrefix(r.URL.Path, "/api/login") || strings.HasPrefix(r.URL.Path, "/api/logout"):
 			slog.InfoContext(r.Context(), "forwarding to user api")
 			userHandler.ServeHTTP(w, r)
 		case strings.HasPrefix(r.URL.Path, "/api/accounts") || strings.HasPrefix(r.URL.Path, "/api/retirement-phase"):

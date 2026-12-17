@@ -18,6 +18,18 @@ func NewStore(db *sql.DB) *Store {
 	return &Store{db: db}
 }
 
+func (s *Store) CreateUser(ctx context.Context, email, password string) error {
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), 12)
+	if err != nil {
+		return err
+	}
+
+	sqlStatement := "INSERT INTO users (email, password_hash) VALUES ($1, $2)"
+
+	_, err = s.db.ExecContext(ctx, sqlStatement, email, passwordHash)
+	return err
+}
+
 func (s *Store) Login(ctx context.Context, email, password string) (string, error) {
 	var passwordHash string
 	query := "SELECT password_hash FROM users WHERE email = $1"

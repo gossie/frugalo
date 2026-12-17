@@ -141,7 +141,12 @@ func (s *Server) GetRetirementPhase(ctx context.Context, request accountsapi.Get
 		return nil, err
 	}
 
-	return accountsapi.GetRetirementPhase200JSONResponse(mapRetirementPhase(retirementPhase)), nil
+	accounts, err := s.store.LoadAccounts(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return accountsapi.GetRetirementPhase200JSONResponse(mapRetirementPhase(retirementPhase, accounts)), nil
 }
 
 func (s *Server) UpdateRetirementPhase(ctx context.Context, request accountsapi.UpdateRetirementPhaseRequestObject) (accountsapi.UpdateRetirementPhaseResponseObject, error) {
@@ -150,7 +155,12 @@ func (s *Server) UpdateRetirementPhase(ctx context.Context, request accountsapi.
 		return nil, err
 	}
 
-	return accountsapi.UpdateRetirementPhase200JSONResponse(mapRetirementPhase(retirementPhase)), nil
+	accounts, err := s.store.LoadAccounts(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return accountsapi.UpdateRetirementPhase200JSONResponse(mapRetirementPhase(retirementPhase, accounts)), nil
 }
 
 func logUserRequest(f userapi.StrictHandlerFunc, operationID string) userapi.StrictHandlerFunc {

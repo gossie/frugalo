@@ -97,7 +97,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RetirementPhase'
+              $ref: '#/components/schemas/RetirementPhaseRequest'
       responses:
         '200':
           description: Updated
@@ -171,7 +171,7 @@ components:
         years:
           type: integer
 
-    RetirementPhase:
+    RetirementPhaseRequest:
       type: object
       required:
         - monthlyAmount
@@ -189,5 +189,56 @@ components:
           format: double
         yearsWithoutPension:
           type: integer
-        
+
+    RetirementPhase:
+      type: object
+      required:
+        - id
+        - monthlyAmount
+        - retirementYears
+        - monthlyPension
+        - yearsWithoutPension
+        - years
+      properties:
+        id:
+          type: integer
+        monthlyAmount:
+          type: number
+          format: double
+        retirementYears:
+          type: integer
+        monthlyPension:
+          type: number
+          format: double
+        yearsWithoutPension:
+          type: integer
+        years:
+          type: array
+          items:
+            $ref: '#/components/schemas/RetirementYear'
+
+    RetirementYear:
+      type: object
+      required:
+        - accounts
+        - totalBalance
+      properties:
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/RetirementYearAccount'
+        totalBalance:
+          type: number
+          format: double
+    RetirementYearAccount:
+      type: object
+      required:
+        - name
+        - balance
+      properties:
+        name: 
+          type: string
+        balance:
+          type: number
+          format: double
 

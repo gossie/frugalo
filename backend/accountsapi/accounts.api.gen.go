@@ -47,10 +47,32 @@ type CreateAccountRequest struct {
 
 // RetirementPhase defines model for RetirementPhase.
 type RetirementPhase struct {
+	Id                  int              `json:"id"`
+	MonthlyAmount       float64          `json:"monthlyAmount"`
+	MonthlyPension      float64          `json:"monthlyPension"`
+	RetirementYears     int              `json:"retirementYears"`
+	Years               []RetirementYear `json:"years"`
+	YearsWithoutPension int              `json:"yearsWithoutPension"`
+}
+
+// RetirementPhaseRequest defines model for RetirementPhaseRequest.
+type RetirementPhaseRequest struct {
 	MonthlyAmount       float64 `json:"monthlyAmount"`
 	MonthlyPension      float64 `json:"monthlyPension"`
 	RetirementYears     int     `json:"retirementYears"`
 	YearsWithoutPension int     `json:"yearsWithoutPension"`
+}
+
+// RetirementYear defines model for RetirementYear.
+type RetirementYear struct {
+	Accounts     []RetirementYearAccount `json:"accounts"`
+	TotalBalance float64                 `json:"totalBalance"`
+}
+
+// RetirementYearAccount defines model for RetirementYearAccount.
+type RetirementYearAccount struct {
+	Balance float64 `json:"balance"`
+	Name    string  `json:"name"`
 }
 
 // CreateAccountJSONRequestBody defines body for CreateAccount for application/json ContentType.
@@ -60,7 +82,7 @@ type CreateAccountJSONRequestBody = CreateAccountRequest
 type UpdateAccountJSONRequestBody = AccountChangeRequest
 
 // UpdateRetirementPhaseJSONRequestBody defines body for UpdateRetirementPhase for application/json ContentType.
-type UpdateRetirementPhaseJSONRequestBody = RetirementPhase
+type UpdateRetirementPhaseJSONRequestBody = RetirementPhaseRequest
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -831,17 +853,18 @@ func (sh *strictHandler) UpdateRetirementPhase(w http.ResponseWriter, r *http.Re
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"3FVfT9swEP8q1W2PWVPGnvJWQELVNAmB0DQhHtz4aIySs7EvSB3Kd58cp3/jjlQDHvYUyznf3e/P2S+Q",
-	"68poQmIH2Qu4vMBKtMtpnuua2C+N1QYtK2x/zEUpKEe/fNC2EgwZSF3PS4QEeGkQMqC6mqOFJgElfWC3",
-	"rYhx0e0To0XHA9NUmrgolzfiWdHCDTxEosKt6o6tooX/4VhYPjsKxxKFdTEoTQIWn2plUUJ25/F2hffK",
-	"9DBscbBKn6zJvV+3oOePmLNvoVPkvBC0wGt8qtFF5PlfiY1zukVhj96QOcbkuUXB2PF5kMkDKGN9xYpc",
-	"IyuLFRJfFcJhP3/X8LRazdlwua6QnNI08JBdd/LrENkdWz8VF7rmrfSvqLKLoV+q13G8UJ+/pr0jHnTb",
-	"g+LS//uhCZej6dUMEnhGG1qEk/FkPPEItEESRkEGp+PJ+BQSMIKLFm4qjEpF0LvdWGDLuJdDsNI0k5DB",
-	"JfJ0FeOhOKPJBa2+Tib+k2tiDGIJY0qVt4fTR6dpc336lWKs2oOfLT5ABp/SzUWbhjCXdsWgWaMX1opl",
-	"AC/R5VYZDiBvjLCmFORjv01OfObdgFsSNRfaqt8oQwKjXQTjjvUhiImOz7RcHgXwb7ii49XsWodtjU2P",
-	"5JM362HNbZ/L0J4cTGWT7PonfelWM9mE0yUy9qm+aPdfcdRu6S54FFLKI9R+xdD/6ucPotqPrBUVMvpr",
-	"6m4/fHYxkuhG3zWxDg8oZO2Qr97cDNbSwL7bki04vVvtPgFTRxi8NfLdxyX6rg8alw/RMFBw/LhsnoIv",
-	"ZvUAHnLp/lv5jkj3S0UQXyKPNt2PQvdHWPiwkWI4395QUYgf56UBDB/tqab5MwA=",
+	"3FZfa+M4EP8qYe4efUl6vSe/pS2UcCyUlrIspQ+KPY1VbEmVxoVs8XdfZDmO/8ipvZuWZZ8iYmlmfn9G",
+	"ozeIZKakQEEGwjcwUYIZK5erKJK5ILtUWirUxLH8sGEpExHa5ZPUGSMIIZb5JkUIgHYKIQSRZxvUUATA",
+	"Y7ux+psLwm31vyDUaGhkmEwKStLdHXvlYmtGHhIsw0Z2Q5qLrf1giGm6mIRjh0wbH5QiAI0vOdcYQ/hg",
+	"8VaJO2l6GBoc7MMHNbmPdQly84wR2RIqRS4TJrZ4iy85Go88fyqxfk4bFPbodZF9TF5qZIQVn4NMDqD0",
+	"1eVLcovENWYo6CZhBj1KDbRGBWSV7ftvvIw3KAyXYuQhXVf4bUiEhj6cMCsXf2t8ghD+WhzujkV1cSxu",
+	"WyHt+Soi05rt6nhfOSUyp0a5Y9qqTUy//h4N/mzHnNERbdAbv6FGkzk9EZ3HabSh+vQx13o/66v9bPLY",
+	"iySxdMoN1CGlrqwT6n2UJxqYE26dY+OiKGfskyxDcUrtty9S4G62ullDAK+onU3gbL6cL21mqVAwxSGE",
+	"8/lyfg4BKEZJCWHBFF80RdtiCdTCZMSlWMcQwjXS6kCfRqOkMI6Df5dL+xNJQeg4YkqlPCoPL56NM6xT",
+	"e7QpBm1gwcdoIs0VOZB3immVMmH3/rc8s5HbG+4FyymRmn/H2AVQ0ngwtkYHOFHQ0IWMd5MAHsPlHU9F",
+	"2wKkcyx6JJ+drIaa2z6Xrrx4NJVF0PbP4q1arePCnU6RsE/1Vfn/O45qp642z1zIeILa7xj6V/38SVTb",
+	"ltUsQ0JtIHzobl9fzWI0s/+lIOkeoBCWTb5/s4ZQSwNdtwUNOL3J8hiAyj0M3qv4w9vF+y4e1S6foqGj",
+	"YHq7HMbxP2r/gBxyafet+YFIu6k8iK+RZofqZ676CRYeNpIP5+kNNfAI/GRLjSB6srWK4scA",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

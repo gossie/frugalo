@@ -5,14 +5,14 @@ import AccountList from './saving-phase/AccountList'
 import { getAccounts, getRetirementPhase, logout } from './requests'
 import PieChart from './PieChart'
 import { currency } from './utils'
-import type { Account, RetirementPhase } from './api/accounts'
+import type { Account, RetirementPhase as RP } from './api/accounts'
 import { useNavigate } from 'react-router'
 import { setNavigator } from './navigation'
-import RetirementForm from './retirement-phase/RetirementForm'
+import RetirementPhase from './retirement-phase/RetirementPhase'
 
 function App() {
   const [accounts, setAccounts] = useState<Account[]>([])
-  const [retirementPhase, setRetirementPhase] = useState<RetirementPhase>()
+  const [retirementPhase, setRetirementPhase] = useState<RP>()
 
   const navigate = useNavigate()
 
@@ -21,17 +21,24 @@ function App() {
     return () => setNavigator(null)
   }, [navigate])
 
+  const loadData = useCallback(() => {
+    loadAccounts()
+    loadRetirementPhase()
+  }, [])
+
   const loadAccounts = useCallback(() => {
     getAccounts()
       .then(setAccounts)
+  }, [])
 
+  const loadRetirementPhase = useCallback(() => {
     getRetirementPhase()
       .then(setRetirementPhase)
   }, [])
 
   useEffect(() => {
-    loadAccounts()
-  }, [loadAccounts])
+    loadData()
+  }, [loadData])
 
   const performLogout = () => {
     logout()
@@ -48,7 +55,7 @@ function App() {
       <h1>Ansparphase</h1>
       <AccountForm onAccountCreation={onCreation}/>
       <div className="horizontal evenly-distributed">
-        <AccountList accounts={accounts} onAccountUpdate={loadAccounts} onAccountDeletion={loadAccounts} />
+        <AccountList accounts={accounts} onAccountUpdate={loadData} onAccountDeletion={loadData} />
         <div>
           <div>
             <b>Vermögen: </b>{currency(accounts.map(a => a.balance).reduce((p, c) => p + c, 0))}
@@ -58,8 +65,7 @@ function App() {
           </div>
         </div>
       </div>
-      <h1>Entsparphase</h1>
-      { retirementPhase && <RetirementForm retirementPhase={retirementPhase} /> }
+      <RetirementPhase retirementPhase={retirementPhase} onRetirementPhaseUpdate={setRetirementPhase} />
     </>
   )
 }

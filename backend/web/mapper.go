@@ -17,11 +17,30 @@ func mapAccount(account persistence.Account) accountsapi.Account {
 	}
 }
 
-func mapRetirementPhase(retirementPhase persistence.RetirementPhase) accountsapi.RetirementPhase {
+func mapRetirementYear(year persistence.RetirementYear) accountsapi.RetirementYear {
+	accounts := make([]accountsapi.RetirementYearAccount, 0, len(year.Accounts()))
+	for _, a := range year.Accounts() {
+		accounts = append(accounts, accountsapi.RetirementYearAccount{Name: a.Name(), Balance: a.Balance()})
+	}
+
+	return accountsapi.RetirementYear{
+		Accounts:     accounts,
+		TotalBalance: year.TotalBalance(),
+	}
+}
+
+func mapRetirementPhase(retirementPhase persistence.RetirementPhase, accounts []persistence.Account) accountsapi.RetirementPhase {
+	retirementYears := retirementPhase.Calculate(accounts)
+	apiYears := make([]accountsapi.RetirementYear, 0, len(retirementPhase.Calculate(accounts)))
+	for _, y := range retirementYears {
+		apiYears = append(apiYears, mapRetirementYear(y))
+	}
+
 	return accountsapi.RetirementPhase{
 		MonthlyAmount:       retirementPhase.MonthlyAmount(),
 		RetirementYears:     retirementPhase.RetirementYears(),
 		MonthlyPension:      retirementPhase.MonthlyPension(),
 		YearsWithoutPension: retirementPhase.YearsWithoutPension(),
+		Years:               apiYears,
 	}
 }

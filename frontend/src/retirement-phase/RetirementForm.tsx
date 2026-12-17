@@ -5,6 +5,7 @@ import { updateRetirementPhase } from "../requests"
 
 interface RetirementFormProps {
     retirementPhase: RetirementPhase
+    onRetirementPhaseUpdate: (rp: RetirementPhase) => void
 }
 
 function RetirementForm(props: RetirementFormProps) {
@@ -22,12 +23,7 @@ function RetirementForm(props: RetirementFormProps) {
         }
 
         updateRetirementPhase(monthlyAmount, retirementYears, monthlyPension, yearsWithoutPension)
-            .then(retirementPhase => {
-                setMonthlyAmount(retirementPhase.monthlyAmount)
-                setRetirementYears(retirementPhase.retirementYears)
-                setMonthlyPension(retirementPhase.monthlyPension)
-                setYearsWithoutPension(retirementPhase.yearsWithoutPension)
-            })
+            .then(props.onRetirementPhaseUpdate)
     }, [monthlyAmount, retirementYears, monthlyPension, yearsWithoutPension])
 
     return (

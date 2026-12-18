@@ -3,12 +3,26 @@ info:
   title: Money API
   version: 1.0.0
 paths:
+  /api/account-types:
+    get:
+      operationId: getAccountTypes
+      responses:
+        '200':
+          description: Get types account types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AccountType'
+        '401':
+          description: Unauthorized
   /api/accounts:
     get:
       operationId: getAccounts
       responses:
         '200':
-          description: Sparplan
+          description: Get Accounts of the current user
           content:
             application/json:
               schema:
@@ -110,14 +124,23 @@ paths:
 
 components:
   schemas:
+    AccountType:
+      type: string
+      enum:
+        - DEPOT
+        - SAVINGS_ACCOUNT
+
     CreateAccountRequest:
       type: object
       required:
         - name
+        - accountType
       properties:
         name:
           type: string
-
+        accountType:
+          $ref: '#/components/schemas/AccountType'
+          
     Account:
       type: object
       required:

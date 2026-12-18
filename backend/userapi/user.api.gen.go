@@ -43,23 +43,23 @@ type RegisterRequest struct {
 	PasswordConfirm string `json:"passwordConfirm"`
 }
 
-// LoginJSONRequestBody defines body for Login for application/json ContentType.
-type LoginJSONRequestBody = LoginRequest
-
 // RegisterJSONRequestBody defines body for Register for application/json ContentType.
 type RegisterJSONRequestBody = RegisterRequest
+
+// LoginJSONRequestBody defines body for Login for application/json ContentType.
+type LoginJSONRequestBody = LoginRequest
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 
-	// (POST /api/login)
+	// (POST /api/users)
+	Register(w http.ResponseWriter, r *http.Request)
+
+	// (POST /api/users/login)
 	Login(w http.ResponseWriter, r *http.Request)
 
-	// (POST /api/logout)
+	// (POST /api/users/logout)
 	Logout(w http.ResponseWriter, r *http.Request)
-
-	// (POST /api/register)
-	Register(w http.ResponseWriter, r *http.Request)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -70,6 +70,20 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// Register operation middleware
+func (siw *ServerInterfaceWrapper) Register(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Register(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // Login operation middleware
 func (siw *ServerInterfaceWrapper) Login(w http.ResponseWriter, r *http.Request) {
@@ -90,20 +104,6 @@ func (siw *ServerInterfaceWrapper) Logout(w http.ResponseWriter, r *http.Request
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.Logout(w, r)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// Register operation middleware
-func (siw *ServerInterfaceWrapper) Register(w http.ResponseWriter, r *http.Request) {
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.Register(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -233,11 +233,55 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 		ErrorHandlerFunc:   options.ErrorHandlerFunc,
 	}
 
-	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/register", wrapper.Register)
-	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/login", wrapper.Login)
-	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/logout", wrapper.Logout)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/users", wrapper.Register)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/users/login", wrapper.Login)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/users/logout", wrapper.Logout)
 
 	return m
+}
+
+type RegisterRequestObject struct {
+	Body *RegisterJSONRequestBody
+}
+
+type RegisterResponseObject interface {
+	VisitRegisterResponse(w http.ResponseWriter) error
+}
+
+type Register200Response struct {
+}
+
+func (response Register200Response) VisitRegisterResponse(w http.ResponseWriter) error {
+	w.WriteHeader(200)
+	return nil
+}
+
+type Register400JSONResponse RegisterError
+
+func (response Register400JSONResponse) VisitRegisterResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type Register409JSONResponse RegisterError
+
+func (response Register409JSONResponse) VisitRegisterResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
 }
 
 type LoginRequestObject struct {
@@ -285,61 +329,17 @@ func (response Logout200Response) VisitLogoutResponse(w http.ResponseWriter) err
 	return nil
 }
 
-type RegisterRequestObject struct {
-	Body *RegisterJSONRequestBody
-}
-
-type RegisterResponseObject interface {
-	VisitRegisterResponse(w http.ResponseWriter) error
-}
-
-type Register200Response struct {
-}
-
-func (response Register200Response) VisitRegisterResponse(w http.ResponseWriter) error {
-	w.WriteHeader(200)
-	return nil
-}
-
-type Register400JSONResponse RegisterError
-
-func (response Register400JSONResponse) VisitRegisterResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(400)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
-type Register409JSONResponse RegisterError
-
-func (response Register409JSONResponse) VisitRegisterResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(409)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 
-	// (POST /api/login)
+	// (POST /api/users)
+	Register(ctx context.Context, request RegisterRequestObject) (RegisterResponseObject, error)
+
+	// (POST /api/users/login)
 	Login(ctx context.Context, request LoginRequestObject) (LoginResponseObject, error)
 
-	// (POST /api/logout)
+	// (POST /api/users/logout)
 	Logout(ctx context.Context, request LogoutRequestObject) (LogoutResponseObject, error)
-
-	// (POST /api/register)
-	Register(ctx context.Context, request RegisterRequestObject) (RegisterResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -382,6 +382,37 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictHTTPServerOptions
+}
+
+// Register operation middleware
+func (sh *strictHandler) Register(w http.ResponseWriter, r *http.Request) {
+	var request RegisterRequestObject
+
+	var body RegisterJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.Register(ctx, request.(RegisterRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "Register")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RegisterResponseObject); ok {
+		if err := validResponse.VisitRegisterResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // Login operation middleware
@@ -439,50 +470,19 @@ func (sh *strictHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// Register operation middleware
-func (sh *strictHandler) Register(w http.ResponseWriter, r *http.Request) {
-	var request RegisterRequestObject
-
-	var body RegisterJSONRequestBody
-	if err := runtime.BindJSONBody(r, &body); err != nil {
-		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
-		return
-	}
-	request.Body = &body
-
-	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
-		return sh.ssi.Register(ctx, request.(RegisterRequestObject))
-	}
-	for _, middleware := range sh.middlewares {
-		handler = middleware(handler, "Register")
-	}
-
-	response, err := handler(r.Context(), w, r, request)
-
-	if err != nil {
-		sh.options.ResponseErrorHandlerFunc(w, r, err)
-	} else if validResponse, ok := response.(RegisterResponseObject); ok {
-		if err := validResponse.VisitRegisterResponse(w); err != nil {
-			sh.options.ResponseErrorHandlerFunc(w, r, err)
-		}
-	} else if response != nil {
-		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
-	}
-}
-
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"vFTBbtswDP0VgdvRiN11l/m2DTsE2KEo0NOwg2bTsQpbVEl6XVb43wdJ9bIs7QYESU+WQurxke8xD9DQ",
-	"GMijV4H6AaTpcbTp+Jk2zn9iJo63wBSQ1WGKjbKJH90GhBpE2fkNzHMBjHeTY2yh/pKSvhZLEn27xUZh",
-	"LjLwNd5NKHoIjaN1wxPgBQQrck/c/r9yxvjjxVM0rnHjRJHP0eKCfdoud8GP5DvH4xGTOMQ45B9BnO8o",
-	"wTsdYuxGkM37qzUU8B1ZHHmo4WJVrarIiwJ6GxzUcLmqVpepivap09IGVw5R8ngLlKcRZ2HVkV+3UGdH",
-	"QGaOoh+o3cakhryiT/k2hME16UV5K+R3Xo2n14wd1PCq3Jm5zFEp99w2789HecL0gwTykpV5U1Xx06I0",
-	"7ILmRhOIkalpUKSbhtjz2+ritCSzERPF/eo33k7aE7uf2Mb4XPyeKk36z7HG+HEN7srwo5mfL7TY/UwS",
-	"/r1Nx6q44BwIWZ2c6rNaXj1un7G+NcsqmibvYqpoWtd1yJnZu5djtu6MNVNc83unvdHeqkl/H8YOjLbd",
-	"GvzhRCVZY55/DQA=",
+	"vFTBbtswDP0VgdvRiN11l/m2DTsE2KEo0NOwg2bTCQtHVEl6XVbk3wdJy9Is6QYEaX2RZIpPj48PfICO",
+	"V5EDBlNoH0C7Ja583n7mBYVPIizpFIUjihHm2EoXabF1RGhBTSgsYLOpQPBuIsEe2i/50tdqe4m/3WJn",
+	"sKkK8DXeTah2CI0rT+MR8AqiV71n6f//csF4lHGMxjUuSA3lOUrcYp+3yl3wI4eBZHWCEocYh/wTCIWB",
+	"MzzZmGI3iuLeX82hgu8oShyghYtZM2sSL44YfCRo4XLWzC7zK7bMldY+Uj0pSj5FLmokLbwRh3kP7R+5",
+	"oJBHtQ/cr9O9joNhyCk+xpG6nFTfKoedXdPuteAALbyqd36uS1Trv7ux2VfJZML8QyMHLf150zRp6VE7",
+	"oWil3C2O06nrUHWYxlT826Y5O9Viykx0n8PV7+45H3q3baXrSi/zi66nYUApzN69HLP54LxLjXb3ZEtn",
+	"S28u28/5UdD3a4c/SE1T7qZ65It6TAPhaXfkefFM1tibRaf6IoMcmOLivCSf1P0m+MmWLPQT+6Pa8mT/",
+	"FDfFTyszf78GAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

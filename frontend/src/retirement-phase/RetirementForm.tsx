@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import type { RetirementPhase } from "../api/accounts"
-import DebouncedInput from "../DebouncedInput"
+import DebouncedInput from "../controls/DebouncedInput"
 import { updateRetirementPhase } from "../requests"
 
 interface RetirementFormProps {

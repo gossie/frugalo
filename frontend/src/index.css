@@ -1,3 +1,8 @@
+nav {
+    display: flex;
+    gap: 10px;
+}
+
 .horizontal {
     display: flex;
     flex-direction: row;
@@ -8,6 +13,17 @@
     flex-direction: column;
 }
 
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-bottom: 7px;
+}
+
+.field input, .field select {
+    padding: 4px;
+}
+
 .evenly-distributed {
     justify-content: space-between;
 }
@@ -15,7 +31,9 @@
 #root {
     display: flex;
     flex-direction: column;
+    justify-self: center;
     gap: 10px;
+    width: 813px
 }
 
 .error {
@@ -24,7 +42,6 @@
 
 #account-form {
     border: 1px solid #000000;
-    border-radius: 5%;
     padding: 5px;
 }
 

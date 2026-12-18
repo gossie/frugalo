@@ -15,7 +15,7 @@ function Login() {
 
         setErrorMsg("")
         login(email, password)
-            .then(() => navigate("/frugalo"))
+            .then(() => navigate("/frugalo/saving-phase"))
             .catch((err: ResponseError) => err.response.json()
                 .then((err: LoginError) => setErrorMsg(err.msg)))
     }
@@ -23,7 +23,7 @@ function Login() {
     return (
         <div>
             <div>
-                <Link to="/register">Zum Registrierung</Link>
+                <Link to="/register">Zur Registrierung</Link>
             </div>
             <form onSubmit={performLogin}>
                 <LabeledInput id="email" label="E-Mail" value={email} onChange={setEmail} />

@@ -1,20 +1,28 @@
 import RetirementForm from "./RetirementForm"
 import RetirementYears from "./RetirementYears"
 import { type RetirementPhase as RP } from "../api/accounts"
+import { useCallback, useEffect, useState } from "react"
+import { getRetirementPhase } from "../requests"
 
-interface RetirementPhaseProps {
-    retirementPhase?: RP
-    onRetirementPhaseUpdate: (rp: RP) => void
-}
+function RetirementPhase() {
+    const [retirementPhase, setRetirementPhase] = useState<RP>()
 
-function RetirementPhase(props: RetirementPhaseProps) {
+    const loadRetirementPhase = useCallback(() => {
+        getRetirementPhase()
+            .then(setRetirementPhase)
+    }, [])
+
+    useEffect(() => {
+        loadRetirementPhase()
+    }, [loadRetirementPhase])
+
     return (
         <div>
             <h1>Entsparphase</h1>
-            { props.retirementPhase && 
+            { retirementPhase && 
                 <div>
-                    <RetirementForm retirementPhase={props.retirementPhase} onRetirementPhaseUpdate={props.onRetirementPhaseUpdate} />
-                    <RetirementYears years={props.retirementPhase.years} />
+                    <RetirementForm retirementPhase={retirementPhase} onRetirementPhaseUpdate={setRetirementPhase} />
+                    <RetirementYears years={retirementPhase.years} />
                 </div>
             }
         </div>

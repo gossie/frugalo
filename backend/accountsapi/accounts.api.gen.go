@@ -20,6 +20,24 @@ import (
 	"github.com/oapi-codegen/runtime"
 )
 
+// Defines values for AccountType.
+const (
+	DEPOT          AccountType = "DEPOT"
+	SAVINGSACCOUNT AccountType = "SAVINGS_ACCOUNT"
+)
+
+// Valid indicates whether the value is a known member of the AccountType enum.
+func (e AccountType) Valid() bool {
+	switch e {
+	case DEPOT:
+		return true
+	case SAVINGSACCOUNT:
+		return true
+	default:
+		return false
+	}
+}
+
 // Account defines model for Account.
 type Account struct {
 	Balance        float64 `json:"balance"`
@@ -40,9 +58,13 @@ type AccountChangeRequest struct {
 	Years          int     `json:"years"`
 }
 
+// AccountType defines model for AccountType.
+type AccountType string
+
 // CreateAccountRequest defines model for CreateAccountRequest.
 type CreateAccountRequest struct {
-	Name string `json:"name"`
+	AccountType AccountType `json:"accountType"`
+	Name        string      `json:"name"`
 }
 
 // RetirementPhase defines model for RetirementPhase.
@@ -87,6 +109,9 @@ type UpdateRetirementPhaseJSONRequestBody = RetirementPhaseRequest
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 
+	// (GET /api/account-types)
+	GetAccountTypes(w http.ResponseWriter, r *http.Request)
+
 	// (GET /api/accounts)
 	GetAccounts(w http.ResponseWriter, r *http.Request)
 
@@ -117,6 +142,20 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// GetAccountTypes operation middleware
+func (siw *ServerInterfaceWrapper) GetAccountTypes(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAccountTypes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // GetAccounts operation middleware
 func (siw *ServerInterfaceWrapper) GetAccounts(w http.ResponseWriter, r *http.Request) {
@@ -372,6 +411,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 		ErrorHandlerFunc:   options.ErrorHandlerFunc,
 	}
 
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/account-types", wrapper.GetAccountTypes)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/accounts", wrapper.GetAccounts)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/accounts", wrapper.CreateAccount)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/accounts/{accountId}", wrapper.DeleteAccounts)
@@ -381,6 +421,35 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/retirement-phase", wrapper.UpdateRetirementPhase)
 
 	return m
+}
+
+type GetAccountTypesRequestObject struct {
+}
+
+type GetAccountTypesResponseObject interface {
+	VisitGetAccountTypesResponse(w http.ResponseWriter) error
+}
+
+type GetAccountTypes200JSONResponse []AccountType
+
+func (response GetAccountTypes200JSONResponse) VisitGetAccountTypesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAccountTypes401Response struct {
+}
+
+func (response GetAccountTypes401Response) VisitGetAccountTypesResponse(w http.ResponseWriter) error {
+	w.WriteHeader(401)
+	return nil
 }
 
 type GetAccountsRequestObject struct {
@@ -589,6 +658,9 @@ func (response UpdateRetirementPhase401Response) VisitUpdateRetirementPhaseRespo
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 
+	// (GET /api/account-types)
+	GetAccountTypes(ctx context.Context, request GetAccountTypesRequestObject) (GetAccountTypesResponseObject, error)
+
 	// (GET /api/accounts)
 	GetAccounts(ctx context.Context, request GetAccountsRequestObject) (GetAccountsResponseObject, error)
 
@@ -651,6 +723,30 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictHTTPServerOptions
+}
+
+// GetAccountTypes operation middleware
+func (sh *strictHandler) GetAccountTypes(w http.ResponseWriter, r *http.Request) {
+	var request GetAccountTypesRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAccountTypes(ctx, request.(GetAccountTypesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAccountTypes")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAccountTypesResponseObject); ok {
+		if err := validResponse.VisitGetAccountTypesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // GetAccounts operation middleware
@@ -853,18 +949,20 @@ func (sh *strictHandler) UpdateRetirementPhase(w http.ResponseWriter, r *http.Re
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"3Jddb+o4EIb/SjS7lynQ7V7ljtJVhVbbon7salVVK5MMxBWxXXtSiUX570dOAuQTkh6Kjs5VUxPPzPv4",
+	"HdvZgC8jJQUKMuBtwPghRix9HPu+jAXZR6WlQk0c0x/mbMWEj/ZxIXXECDwIZDxfIbhAa4XggYijOWpI",
+	"XOCBfTEf5oJwmY8LQo2GOoaJpKBwtX5kH1wsTcdJgkVYyG5Ic7G0Pxhimq576Vgj06ZJSuKCxveYawzA",
+	"e7F688SVNDUNBQbb8O4O7uuuBDl/Q59sCfmKTEImlviA7zGahuX5WcE2My0grOHNIh8g+ZSObwBFHNkU",
+	"N3/M7p/Ahcfx39O728f/xpPJ/fPdUyHEXulEIyPMA7UuBisn+lXjAjz4ZbjvumHecsNiTe2Im6EU0zTp",
+	"fUDiGiMUNAuZwQbTtHRpznQcbbeC7o6aoTBcio6T9K7Cf9v8ULAKJ4zMMaAPpZB2fh6Rac3Wu3j/cApl",
+	"TIVyu3R4GUy9/hqG5myHTFpZtFaP/YBr1JvpiXAexmhDtbboZ321PSYb7EWS2KrPZliBsqusEuq4yhOd",
+	"3b32oPaTK0mP+4VMQ3Fa2d/+kgLXzng2BRc+UGc2gcvBaDCymaVCwRQHD64Go8EVuKAYhamEIVN8mKO5",
+	"sJnS0SWmaq1WRlyKaQAe3CIVdlWT+sooKUw257fRyP7xpSDMYDGlVtxPAwzfTObcbNk7u6OyjZc9YUkE",
+	"aHzNFWWKb5GcVISTS8r+s1N/H13aZOX3nwWLKZSa/4+BjZe4JSBdWJyVQ1cG29ocuXAoRMePtUZBTmxQ",
+	"d4bhgpKmQXvprIbMvWjoWgbrXsIP6W28DyTlXiEdY1KDf3myGnbM64yz8oJP+2q4yZ+mQZLNXiFhHfVN",
+	"On7EaeXU+ctOFjLosdpHjP69Pj8Taru3aRYhoT1TX6qvT2+cAI3zpxQks48G8NLdcPud4cFuaaDqNrcg",
+	"p3YEv7qg4gaCzyr48nZp/Jbp1C5nWcMMQf922d9bLtT2pt3m0uql/AuVVlO1bML76p2s+h4WbjdSk87T",
+	"G6rltnxmS3UA3dtaSfJtAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

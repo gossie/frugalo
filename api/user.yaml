@@ -3,7 +3,7 @@ info:
   title: User API
   version: 1.0.0
 paths:
-  /api/register:
+  /api/users:
     post:
       operationId: register
       requestBody:
@@ -27,7 +27,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RegisterError'
-  /api/login:
+  /api/users/login:
     post:
       operationId: login
       requestBody:
@@ -45,7 +45,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginError'
-  /api/logout:
+  /api/users/logout:
     post:
       operationId: logout
       responses:

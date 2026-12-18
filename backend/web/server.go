@@ -98,6 +98,13 @@ func (s *Server) Logout(ctx context.Context, request userapi.LogoutRequestObject
 	return Logout200ResponseWithoutCookie{ctx: ctx}, err
 }
 
+func (s *Server) GetAccountTypes(ctx context.Context, request accountsapi.GetAccountTypesRequestObject) (accountsapi.GetAccountTypesResponseObject, error) {
+	return accountsapi.GetAccountTypes200JSONResponse([]accountsapi.AccountType{
+		accountsapi.DEPOT,
+		accountsapi.SAVINGSACCOUNT,
+	}), nil
+}
+
 func (s *Server) CreateAccount(ctx context.Context, request accountsapi.CreateAccountRequestObject) (accountsapi.CreateAccountResponseObject, error) {
 	account, err := s.store.CreateAccount(ctx, request.Body.Name)
 	if err != nil {
@@ -193,8 +200,7 @@ func logAccountRequest(f accountsapi.StrictHandlerFunc, operationID string) acco
 func (s *Server) userAuth(f accountsapi.StrictHandlerFunc, operationID string) accountsapi.StrictHandlerFunc {
 	return func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 
-		// TODO: vielleicht besser
-		if strings.HasSuffix(r.URL.Path, "login") || strings.HasSuffix(r.URL.Path, "register") {
+		if !strings.HasSuffix(r.URL.Path, "logout") {
 			return f(ctx, w, r, request)
 		}
 
@@ -244,7 +250,7 @@ func (s *Server) ServeHTTP(port string) error {
 
 	return http.ListenAndServe(fmt.Sprintf(":%v", port), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
-		case strings.HasPrefix(r.URL.Path, "/api/register") || strings.HasPrefix(r.URL.Path, "/api/login") || strings.HasPrefix(r.URL.Path, "/api/logout"):
+		case strings.HasPrefix(r.URL.Path, "/api/users") || strings.HasPrefix(r.URL.Path, "/api/users/login") || strings.HasPrefix(r.URL.Path, "/api/users/logout"):
 			slog.InfoContext(r.Context(), "forwarding to user api")
 			userHandler.ServeHTTP(w, r)
 		case strings.HasPrefix(r.URL.Path, "/api/accounts") || strings.HasPrefix(r.URL.Path, "/api/retirement-phase"):

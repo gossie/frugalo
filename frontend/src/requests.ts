@@ -1,4 +1,4 @@
-import { Configuration as AccountConfig, DefaultApi as AccountApi, type Account, type ResponseContext, type RetirementPhase } from "./api/accounts";
+import { Configuration as AccountConfig, DefaultApi as AccountApi, type Account, type ResponseContext, type RetirementPhase, AccountType } from "./api/accounts";
 import { Configuration as UserConfig, DefaultApi as UserApi } from "./api/user";
 import { navigateTo } from "./navigation";
 
@@ -41,10 +41,11 @@ export function logout(): Promise<void> {
     return userApi.logout()
 }
 
-export function createAccount(name: string): Promise<Account> {
+export function createAccount(name: string, type: AccountType): Promise<Account> {
     return accountApi.createAccount({
         createAccountRequest: {
-            name: name
+            name: name,
+            accountType: type
         }
     })
 }

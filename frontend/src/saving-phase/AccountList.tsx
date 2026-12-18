@@ -1,7 +1,7 @@
 import AccountPanel from "./AccountPanel";
 import type { Account } from "../api/accounts";
 import LabeledInput from "../controls/LabeledInput";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface AccountListProps {
     accounts: Account[];

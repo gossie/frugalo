@@ -11,6 +11,10 @@ function DebouncedInput(props: DebouncedInputProps) {
     const [value, setValue] = useState(props.value)
 
     useEffect(() => {
+        setValue(props.value)
+    }, [props.value])
+
+    useEffect(() => {
         const timeoutId = setTimeout(() => props.onChange(value), 250)
         return () => clearTimeout(timeoutId)
     }, [value])

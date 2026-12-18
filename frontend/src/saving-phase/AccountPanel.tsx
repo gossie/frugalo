@@ -5,6 +5,7 @@ import { currency } from "../utils"
 
 interface AccountProps {
     account: Account
+    yearsOverruled: number
     onAccountUpdate: () => void
     onAccountDeletion: () => void
 }
@@ -22,7 +23,7 @@ function AccountPanel(props: AccountProps) {
                 <div><button onClick={() => remove(props.account.id)}>X</button></div>
             </div>
             <div className="body">
-                <SavingForm account={props.account} onUpdateAccount={props.onAccountUpdate} />
+                <SavingForm account={props.account} yearsOverruled={props.yearsOverruled} onUpdateAccount={props.onAccountUpdate} />
                 <b>Balance:</b> {currency(props.account.balance)}
             </div>
             <div className="footer"></div>

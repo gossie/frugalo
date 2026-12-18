@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from "react"
 import LabeledInput from "./controls/LabeledInput"
 import { login } from "./requests"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 import type { LoginError, ResponseError } from "./api/user"
 
 function Login() {
@@ -21,12 +21,17 @@ function Login() {
     }
 
     return (
-        <form onSubmit={performLogin}>
-            <LabeledInput id="email" label="E-Mail" value={email} onChange={setEmail} />
-            <LabeledInput id="password" type="password" label="Passwort" value={password} onChange={setPasswort} />
-            <button type="submit">Login</button>
-            <div className="error">{errorMsg}</div>
-        </form>
+        <div>
+            <div>
+                <Link to="/register">Zum Registrierung</Link>
+            </div>
+            <form onSubmit={performLogin}>
+                <LabeledInput id="email" label="E-Mail" value={email} onChange={setEmail} />
+                <LabeledInput id="password" type="password" label="Passwort" value={password} onChange={setPasswort} />
+                <button type="submit">Login</button>
+                <div className="error">{errorMsg}</div>
+            </form>
+        </div>
     )
 }
 

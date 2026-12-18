@@ -5,6 +5,7 @@ import DebouncedInput from "../DebouncedInput"
 
 interface SavingPlanProps {
   account: Account
+  yearsOverruled: number
   onUpdateAccount: (account: Account) => void
 }
 
@@ -14,7 +15,13 @@ function SavingForm(props: SavingPlanProps) {
   const [startBalance, setStartBalance] = useState(props.account.startBalance)
   const [monthlySavings, setMonthlySavings] = useState(props.account.monthlySavings)
   const [interest, setInterest] = useState(props.account.interest * 100)
-  const [years, setYears] = useState(props.account.years)
+  const [years, setYears] = useState(props.yearsOverruled != 0 ? props.yearsOverruled : props.account.years)
+
+  useEffect(() => {
+    if (props.yearsOverruled != 0) {
+      setYears(props.yearsOverruled)
+    }
+  }, [props.yearsOverruled])
 
   useEffect(() => {
     if (isInitialMount.current) {

@@ -19,13 +19,13 @@ func NewStore(db *sql.DB) *Store {
 }
 
 func (s *Store) CreateUser(ctx context.Context, email, password string) error {
+	slog.InfoContext(ctx, "create new user")
 	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), 12)
 	if err != nil {
 		return err
 	}
 
 	sqlStatement := "INSERT INTO users (email, password_hash) VALUES ($1, $2)"
-
 	_, err = s.db.ExecContext(ctx, sqlStatement, email, passwordHash)
 	return err
 }

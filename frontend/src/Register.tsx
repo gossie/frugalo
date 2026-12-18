@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from "react"
 import LabeledInput from "./controls/LabeledInput"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { register } from "./requests"
 import type { RegisterError } from "./api/user"
 import type { ResponseError } from "./api/accounts"
@@ -23,13 +23,18 @@ function Register() {
     }
 
     return (
-        <form onSubmit={performRegistration}>
-            <LabeledInput id="email" label="E-Mail" value={email} onChange={setEmail} />
-            <LabeledInput id="password" type="password" label="Passwort" value={password} onChange={setPasswort} />
-            <LabeledInput id="passwordConfirm" type="password" label="Passwort wiederholen" value={passwordConfirm} onChange={setPasswortConfirm} />
-            <button type="submit">Restrieren</button>
-            <div className="error">{errorMsg}</div>
-        </form>
+        <div>
+            <div>
+                <Link to="/login">Zum Login</Link>
+            </div>
+            <form onSubmit={performRegistration}>
+                <LabeledInput id="email" label="E-Mail" value={email} onChange={setEmail} />
+                <LabeledInput id="password" type="password" label="Passwort" value={password} onChange={setPasswort} />
+                <LabeledInput id="passwordConfirm" type="password" label="Passwort wiederholen" value={passwordConfirm} onChange={setPasswortConfirm} />
+                <button type="submit">Restrieren</button>
+                <div className="error">{errorMsg}</div>
+            </form>
+        </div>
     )
 }
 
